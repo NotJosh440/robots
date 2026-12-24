@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<!-- html size for adujust
+ 
+Amazon Fire HD 10 800x1280 1.6-->
+<html>
+<head>
+    <title>Team 3181 Scouting(Fully Contained Offline Client)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=0">
+    <script type="text/javascript">
+        hasBeenMade = false;
+        // alignment pattern
+        adelta = [
+          0, 11, 15, 19, 23, 27, 31, // force 1 pat
+          16, 18, 20, 22, 24, 26, 28, 20, 22, 24, 24, 26, 28, 28, 22, 24, 24,
+          26, 26, 28, 28, 24, 24, 26, 26, 26, 28, 28, 24, 26, 26, 26, 28, 28
+          ];
+        
+        // version block
+        vpat = [
+            0xc94, 0x5bc, 0xa99, 0x4d3, 0xbf6, 0x762, 0x847, 0x60d,
+            0x928, 0xb78, 0x45d, 0xa17, 0x532, 0x9a6, 0x683, 0x8c9,
+            0x7ec, 0xec4, 0x1e1, 0xfab, 0x08e, 0xc1a, 0x33f, 0xd75,
+            0x250, 0x9d5, 0x6f0, 0x8ba, 0x79f, 0xb0b, 0x42e, 0xa64,
+            0x541, 0xc69
+        ];
+        
+        // final format bits with mask: level << 3 | mask
+        fmtword = [
+            0x77c4, 0x72f3, 0x7daa, 0x789d, 0x662f, 0x6318, 0x6c41, 0x6976,    //L
+            0x5412, 0x5125, 0x5e7c, 0x5b4b, 0x45f9, 0x40ce, 0x4f97, 0x4aa0,    //M
+            0x355f, 0x3068, 0x3f31, 0x3a06, 0x24b4, 0x2183, 0x2eda, 0x2bed,    //Q
+            0x1689, 0x13be, 0x1ce7, 0x19d0, 0x0762, 0x0255, 0x0d0c, 0x083b    //H
+        ];
+        
+        // 4 per version: number of blocks 1,2; data width; ecc width
+        eccblocks = [
+            1, 0, 19, 7, 1, 0, 16, 10, 1, 0, 13, 13, 1, 0, 9, 17,
+            1, 0, 34, 10, 1, 0, 28, 16, 1, 0, 22, 22, 1, 0, 16, 28,
+            1, 0, 55, 15, 1, 0, 44, 26, 2, 0, 17, 18, 2, 0, 13, 22,
+            1, 0, 80, 20, 2, 0, 32, 18, 2, 0, 24, 26, 4, 0, 9, 16,
+            1, 0, 108, 26, 2, 0, 43, 24, 2, 2, 15, 18, 2, 2, 11, 22,
+            2, 0, 68, 18, 4, 0, 27, 16, 4, 0, 19, 24, 4, 0, 15, 28,
+            2, 0, 78, 20, 4, 0, 31, 18, 2, 4, 14, 18, 4, 1, 13, 26,
+            2, 0, 97, 24, 2, 2, 38, 22, 4, 2, 18, 22, 4, 2, 14, 26,
+            2, 0, 116, 30, 3, 2, 36, 22, 4, 4, 16, 20, 4, 4, 12, 24,
+            2, 2, 68, 18, 4, 1, 43, 26, 6, 2, 19, 24, 6, 2, 15, 28,
+            4, 0, 81, 20, 1, 4, 50, 30, 4, 4, 22, 28, 3, 8, 12, 24,
+            2, 2, 92, 24, 6, 2, 36, 22, 4, 6, 20, 26, 7, 4, 14, 28,
+            4, 0, 107, 26, 8, 1, 37, 22, 8, 4, 20, 24, 12, 4, 11, 22,
+            3, 1, 115, 30, 4, 5, 40, 24, 11, 5, 16, 20, 11, 5, 12, 24,
+            5, 1, 87, 22, 5, 5, 41, 24, 5, 7, 24, 30, 11, 7, 12, 24,
+            5, 1, 98, 24, 7, 3, 45, 28, 15, 2, 19, 24, 3, 13, 15, 30,
+            1, 5, 107, 28, 10, 1, 46, 28, 1, 15, 22, 28, 2, 17, 14, 28,
+            5, 1, 120, 30, 9, 4, 43, 26, 17, 1, 22, 28, 2, 19, 14, 28,
+            3, 4, 113, 28, 3, 11, 44, 26, 17, 4, 21, 26, 9, 16, 13, 26,
+            3, 5, 107, 28, 3, 13, 41, 26, 15, 5, 24, 30, 15, 10, 15, 28,
+            4, 4, 116, 28, 17, 0, 42, 26, 17, 6, 22, 28, 19, 6, 16, 30,
+            2, 7, 111, 28, 17, 0, 46, 28, 7, 16, 24, 30, 34, 0, 13, 24,
+            4, 5, 121, 30, 4, 14, 47, 28, 11, 14, 24, 30, 16, 14, 15, 30,
+            6, 4, 117, 30, 6, 14, 45, 28, 11, 16, 24, 30, 30, 2, 16, 30,
+            8, 4, 106, 26, 8, 13, 47, 28, 7, 22, 24, 30, 22, 13, 15, 30,
+            10, 2, 114, 28, 19, 4, 46, 28, 28, 6, 22, 28, 33, 4, 16, 30,
+            8, 4, 122, 30, 22, 3, 45, 28, 8, 26, 23, 30, 12, 28, 15, 30,
+            3, 10, 117, 30, 3, 23, 45, 28, 4, 31, 24, 30, 11, 31, 15, 30,
+            7, 7, 116, 30, 21, 7, 45, 28, 1, 37, 23, 30, 19, 26, 15, 30,
+            5, 10, 115, 30, 19, 10, 47, 28, 15, 25, 24, 30, 23, 25, 15, 30,
+            13, 3, 115, 30, 2, 29, 46, 28, 42, 1, 24, 30, 23, 28, 15, 30,
+            17, 0, 115, 30, 10, 23, 46, 28, 10, 35, 24, 30, 19, 35, 15, 30,
+            17, 1, 115, 30, 14, 21, 46, 28, 29, 19, 24, 30, 11, 46, 15, 30,
+            13, 6, 115, 30, 14, 23, 46, 28, 44, 7, 24, 30, 59, 1, 16, 30,
+            12, 7, 121, 30, 12, 26, 47, 28, 39, 14, 24, 30, 22, 41, 15, 30,
+            6, 14, 121, 30, 6, 34, 47, 28, 46, 10, 24, 30, 2, 64, 15, 30,
+            17, 4, 122, 30, 29, 14, 46, 28, 49, 10, 24, 30, 24, 46, 15, 30,
+            4, 18, 122, 30, 13, 32, 46, 28, 48, 14, 24, 30, 42, 32, 15, 30,
+            20, 4, 117, 30, 40, 7, 47, 28, 43, 22, 24, 30, 10, 67, 15, 30,
+            19, 6, 118, 30, 18, 31, 47, 28, 34, 34, 24, 30, 20, 61, 15, 30
+        ];
+        
+        // Galois field log table
+        glog = [
+            0xff, 0x00, 0x01, 0x19, 0x02, 0x32, 0x1a, 0xc6, 0x03, 0xdf, 0x33, 0xee, 0x1b, 0x68, 0xc7, 0x4b,
+            0x04, 0x64, 0xe0, 0x0e, 0x34, 0x8d, 0xef, 0x81, 0x1c, 0xc1, 0x69, 0xf8, 0xc8, 0x08, 0x4c, 0x71,
+            0x05, 0x8a, 0x65, 0x2f, 0xe1, 0x24, 0x0f, 0x21, 0x35, 0x93, 0x8e, 0xda, 0xf0, 0x12, 0x82, 0x45,
+            0x1d, 0xb5, 0xc2, 0x7d, 0x6a, 0x27, 0xf9, 0xb9, 0xc9, 0x9a, 0x09, 0x78, 0x4d, 0xe4, 0x72, 0xa6,
+            0x06, 0xbf, 0x8b, 0x62, 0x66, 0xdd, 0x30, 0xfd, 0xe2, 0x98, 0x25, 0xb3, 0x10, 0x91, 0x22, 0x88,
+            0x36, 0xd0, 0x94, 0xce, 0x8f, 0x96, 0xdb, 0xbd, 0xf1, 0xd2, 0x13, 0x5c, 0x83, 0x38, 0x46, 0x40,
+            0x1e, 0x42, 0xb6, 0xa3, 0xc3, 0x48, 0x7e, 0x6e, 0x6b, 0x3a, 0x28, 0x54, 0xfa, 0x85, 0xba, 0x3d,
+            0xca, 0x5e, 0x9b, 0x9f, 0x0a, 0x15, 0x79, 0x2b, 0x4e, 0xd4, 0xe5, 0xac, 0x73, 0xf3, 0xa7, 0x57,
+            0x07, 0x70, 0xc0, 0xf7, 0x8c, 0x80, 0x63, 0x0d, 0x67, 0x4a, 0xde, 0xed, 0x31, 0xc5, 0xfe, 0x18,
+            0xe3, 0xa5, 0x99, 0x77, 0x26, 0xb8, 0xb4, 0x7c, 0x11, 0x44, 0x92, 0xd9, 0x23, 0x20, 0x89, 0x2e,
+            0x37, 0x3f, 0xd1, 0x5b, 0x95, 0xbc, 0xcf, 0xcd, 0x90, 0x87, 0x97, 0xb2, 0xdc, 0xfc, 0xbe, 0x61,
+            0xf2, 0x56, 0xd3, 0xab, 0x14, 0x2a, 0x5d, 0x9e, 0x84, 0x3c, 0x39, 0x53, 0x47, 0x6d, 0x41, 0xa2,
+            0x1f, 0x2d, 0x43, 0xd8, 0xb7, 0x7b, 0xa4, 0x76, 0xc4, 0x17, 0x49, 0xec, 0x7f, 0x0c, 0x6f, 0xf6,
+            0x6c, 0xa1, 0x3b, 0x52, 0x29, 0x9d, 0x55, 0xaa, 0xfb, 0x60, 0x86, 0xb1, 0xbb, 0xcc, 0x3e, 0x5a,
+            0xcb, 0x59, 0x5f, 0xb0, 0x9c, 0xa9, 0xa0, 0x51, 0x0b, 0xf5, 0x16, 0xeb, 0x7a, 0x75, 0x2c, 0xd7,
+            0x4f, 0xae, 0xd5, 0xe9, 0xe6, 0xe7, 0xad, 0xe8, 0x74, 0xd6, 0xf4, 0xea, 0xa8, 0x50, 0x58, 0xaf
+        ];
+        
+        // Galios field exponent table
+        gexp = [
+            0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1d, 0x3a, 0x74, 0xe8, 0xcd, 0x87, 0x13, 0x26,
+            0x4c, 0x98, 0x2d, 0x5a, 0xb4, 0x75, 0xea, 0xc9, 0x8f, 0x03, 0x06, 0x0c, 0x18, 0x30, 0x60, 0xc0,
+            0x9d, 0x27, 0x4e, 0x9c, 0x25, 0x4a, 0x94, 0x35, 0x6a, 0xd4, 0xb5, 0x77, 0xee, 0xc1, 0x9f, 0x23,
+            0x46, 0x8c, 0x05, 0x0a, 0x14, 0x28, 0x50, 0xa0, 0x5d, 0xba, 0x69, 0xd2, 0xb9, 0x6f, 0xde, 0xa1,
+            0x5f, 0xbe, 0x61, 0xc2, 0x99, 0x2f, 0x5e, 0xbc, 0x65, 0xca, 0x89, 0x0f, 0x1e, 0x3c, 0x78, 0xf0,
+            0xfd, 0xe7, 0xd3, 0xbb, 0x6b, 0xd6, 0xb1, 0x7f, 0xfe, 0xe1, 0xdf, 0xa3, 0x5b, 0xb6, 0x71, 0xe2,
+            0xd9, 0xaf, 0x43, 0x86, 0x11, 0x22, 0x44, 0x88, 0x0d, 0x1a, 0x34, 0x68, 0xd0, 0xbd, 0x67, 0xce,
+            0x81, 0x1f, 0x3e, 0x7c, 0xf8, 0xed, 0xc7, 0x93, 0x3b, 0x76, 0xec, 0xc5, 0x97, 0x33, 0x66, 0xcc,
+            0x85, 0x17, 0x2e, 0x5c, 0xb8, 0x6d, 0xda, 0xa9, 0x4f, 0x9e, 0x21, 0x42, 0x84, 0x15, 0x2a, 0x54,
+            0xa8, 0x4d, 0x9a, 0x29, 0x52, 0xa4, 0x55, 0xaa, 0x49, 0x92, 0x39, 0x72, 0xe4, 0xd5, 0xb7, 0x73,
+            0xe6, 0xd1, 0xbf, 0x63, 0xc6, 0x91, 0x3f, 0x7e, 0xfc, 0xe5, 0xd7, 0xb3, 0x7b, 0xf6, 0xf1, 0xff,
+            0xe3, 0xdb, 0xab, 0x4b, 0x96, 0x31, 0x62, 0xc4, 0x95, 0x37, 0x6e, 0xdc, 0xa5, 0x57, 0xae, 0x41,
+            0x82, 0x19, 0x32, 0x64, 0xc8, 0x8d, 0x07, 0x0e, 0x1c, 0x38, 0x70, 0xe0, 0xdd, 0xa7, 0x53, 0xa6,
+            0x51, 0xa2, 0x59, 0xb2, 0x79, 0xf2, 0xf9, 0xef, 0xc3, 0x9b, 0x2b, 0x56, 0xac, 0x45, 0x8a, 0x09,
+            0x12, 0x24, 0x48, 0x90, 0x3d, 0x7a, 0xf4, 0xf5, 0xf7, 0xf3, 0xfb, 0xeb, 0xcb, 0x8b, 0x0b, 0x16,
+            0x2c, 0x58, 0xb0, 0x7d, 0xfa, 0xe9, 0xcf, 0x83, 0x1b, 0x36, 0x6c, 0xd8, 0xad, 0x47, 0x8e, 0x00
+        ];
+        
+        // Working buffers:
+        // data input and ecc append, image working buffer, fixed part of image, run lengths for badness
+        var strinbuf=[], eccbuf=[], qrframe=[], framask=[], rlens=[]; 
+        // Control values - width is based on version, last 4 are from table.
+        var version, width, neccblk1, neccblk2, datablkw, eccblkwid;
+        var ecclevel = 1;
+        // set bit to indicate cell in qrframe is immutable.  symmetric around diagonal
+        function setmask(x, y)
+        {
+            var bt;
+            if (x > y) {
+                bt = x;
+                x = y;
+                y = bt;
+            }
+            // y*y = 1+3+5...
+            bt = y;
+            bt *= y;
+            bt += y;
+            bt >>= 1;
+            bt += x;
+            framask[bt] = 1;
+        }
+        
+        // enter alignment pattern - black to qrframe, white to mask (later black frame merged to mask)
+        function putalign(x, y)
+        {
+            var j;
+        
+            qrframe[x + width * y] = 1;
+            for (j = -2; j < 2; j++) {
+                qrframe[(x + j) + width * (y - 2)] = 1;
+                qrframe[(x - 2) + width * (y + j + 1)] = 1;
+                qrframe[(x + 2) + width * (y + j)] = 1;
+                qrframe[(x + j + 1) + width * (y + 2)] = 1;
+            }
+            for (j = 0; j < 2; j++) {
+                setmask(x - 1, y + j);
+                setmask(x + 1, y - j);
+                setmask(x - j, y - 1);
+                setmask(x + j, y + 1);
+            }
+        }
+        
+        //========================================================================
+        // Reed Solomon error correction
+        // exponentiation mod N
+        function modnn(x)
+        {
+            while (x >= 255) {
+                x -= 255;
+                x = (x >> 8) + (x & 255);
+            }
+            return x;
+        }
+        
+        var genpoly = [];
+        
+        // Calculate and append ECC data to data block.  Block is in strinbuf, indexes to buffers given.
+        function appendrs(data, dlen, ecbuf, eclen)
+        {
+            var i, j, fb;
+        
+            for (i = 0; i < eclen; i++)
+                strinbuf[ecbuf + i] = 0;
+            for (i = 0; i < dlen; i++) {
+                fb = glog[strinbuf[data + i] ^ strinbuf[ecbuf]];
+                if (fb != 255)     /* fb term is non-zero */
+                    for (j = 1; j < eclen; j++)
+                        strinbuf[ecbuf + j - 1] = strinbuf[ecbuf + j] ^ gexp[modnn(fb + genpoly[eclen - j])];
+                else
+                    for( j = ecbuf ; j < ecbuf + eclen; j++ )
+                        strinbuf[j] = strinbuf[j + 1];
+                strinbuf[ ecbuf + eclen - 1] = fb == 255 ? 0 : gexp[modnn(fb + genpoly[0])];
+            }
+        }
+        
+        //========================================================================
+        // Frame data insert following the path rules
+        
+        // check mask - since symmetrical use half.
+        function ismasked(x, y)
+        {
+            var bt;
+            if (x > y) {
+                bt = x;
+                x = y;
+                y = bt;
+            }
+            bt = y;
+            bt += y * y;
+            bt >>= 1;
+            bt += x;
+            return framask[bt];
+        }
+        
+        //========================================================================
+        //  Apply the selected mask out of the 8.
+        function  applymask(m)
+        {
+            var x, y, r3x, r3y;
+        
+            switch (m) {
+            case 0:
+                for (y = 0; y < width; y++)
+                    for (x = 0; x < width; x++)
+                        if (!((x + y) & 1) && !ismasked(x, y))
+                            qrframe[x + y * width] ^= 1;
+                break;
+            case 1:
+                for (y = 0; y < width; y++)
+                    for (x = 0; x < width; x++)
+                        if (!(y & 1) && !ismasked(x, y))
+                            qrframe[x + y * width] ^= 1;
+                break;
+            case 2:
+                for (y = 0; y < width; y++)
+                    for (r3x = 0, x = 0; x < width; x++, r3x++) {
+                        if (r3x == 3)
+                            r3x = 0;
+                        if (!r3x && !ismasked(x, y))
+                            qrframe[x + y * width] ^= 1;
+                    }
+                break;
+            case 3:
+                for (r3y = 0, y = 0; y < width; y++, r3y++) {
+                    if (r3y == 3)
+                        r3y = 0;
+                    for (r3x = r3y, x = 0; x < width; x++, r3x++) {
+                        if (r3x == 3)
+                            r3x = 0;
+                        if (!r3x && !ismasked(x, y))
+                            qrframe[x + y * width] ^= 1;
+                    }
+                }
+                break;
+            case 4:
+                for (y = 0; y < width; y++)
+                    for (r3x = 0, r3y = ((y >> 1) & 1), x = 0; x < width; x++, r3x++) {
+                        if (r3x == 3) {
+                            r3x = 0;
+                            r3y = !r3y;
+                        }
+                        if (!r3y && !ismasked(x, y))
+                            qrframe[x + y * width] ^= 1;
+                    }
+                break;
+            case 5:
+                for (r3y = 0, y = 0; y < width; y++, r3y++) {
+                    if (r3y == 3)
+                        r3y = 0;
+                    for (r3x = 0, x = 0; x < width; x++, r3x++) {
+                        if (r3x == 3)
+                            r3x = 0;
+                        if (!((x & y & 1) + !(!r3x | !r3y)) && !ismasked(x, y))
+                            qrframe[x + y * width] ^= 1;
+                    }
+                }
+                break;
+            case 6:
+                for (r3y = 0, y = 0; y < width; y++, r3y++) {
+                    if (r3y == 3)
+                        r3y = 0;
+                    for (r3x = 0, x = 0; x < width; x++, r3x++) {
+                        if (r3x == 3)
+                            r3x = 0;
+                        if (!(((x & y & 1) + (r3x && (r3x == r3y))) & 1) && !ismasked(x, y))
+                            qrframe[x + y * width] ^= 1;
+                    }
+                }
+                break;
+            case 7:
+                for (r3y = 0, y = 0; y < width; y++, r3y++) {
+                    if (r3y == 3)
+                        r3y = 0;
+                    for (r3x = 0, x = 0; x < width; x++, r3x++) {
+                        if (r3x == 3)
+                            r3x = 0;
+                        if (!(((r3x && (r3x == r3y)) + ((x + y) & 1)) & 1) && !ismasked(x, y))
+                            qrframe[x + y * width] ^= 1;
+                    }
+                }
+                break;
+            }
+            return;
+        }
+        
+        // Badness coefficients.
+        var N1 = 3, N2 = 3, N3 = 40, N4 = 10;
+        
+        // Using the table of the length of each run, calculate the amount of bad image 
+        // - long runs or those that look like finders; called twice, once each for X and Y
+        function badruns(length)
+        {
+            var i;
+            var runsbad = 0;
+            for (i = 0; i <= length; i++)
+                if (rlens[i] >= 5)
+                    runsbad += N1 + rlens[i] - 5;
+            // BwBBBwB as in finder
+            for (i = 3; i < length - 1; i += 2)
+                if (rlens[i - 2] == rlens[i + 2]
+                    && rlens[i + 2] == rlens[i - 1]
+                    && rlens[i - 1] == rlens[i + 1]
+                    && rlens[i - 1] * 3 == rlens[i]
+                    // white around the black pattern? Not part of spec
+                    && (rlens[i - 3] == 0 // beginning
+                        || i + 3 > length  // end
+                        || rlens[i - 3] * 3 >= rlens[i] * 4 || rlens[i + 3] * 3 >= rlens[i] * 4)
+                   )
+                    runsbad += N3;
+            return runsbad;
+        }
+        
+        // Calculate how bad the masked image is - blocks, imbalance, runs, or finders.
+        function badcheck()
+        {
+            var x, y, h, b, b1;
+            var thisbad = 0;
+            var bw = 0;
+        
+            // blocks of same color.
+            for (y = 0; y < width - 1; y++)
+                for (x = 0; x < width - 1; x++)
+                    if ((qrframe[x + width * y] && qrframe[(x + 1) + width * y]
+                         && qrframe[x + width * (y + 1)] && qrframe[(x + 1) + width * (y + 1)]) // all black
+                        || !(qrframe[x + width * y] || qrframe[(x + 1) + width * y]
+                             || qrframe[x + width * (y + 1)] || qrframe[(x + 1) + width * (y + 1)])) // all white
+                        thisbad += N2;
+        
+            // X runs
+            for (y = 0; y < width; y++) {
+                rlens[0] = 0;
+                for (h = b = x = 0; x < width; x++) {
+                    if ((b1 = qrframe[x + width * y]) == b)
+                        rlens[h]++;
+                    else
+                        rlens[++h] = 1;
+                    b = b1;
+                    bw += b ? 1 : -1;
+                }
+                thisbad += badruns(h);
+            }
+        
+            // black/white imbalance
+            if (bw < 0)
+                bw = -bw;
+        
+            var big = bw;
+            count = 0;
+            big += big << 2;
+            big <<= 1;
+            while (big > width * width)
+                big -= width * width, count++;
+            thisbad += count * N4;
+        
+            // Y runs
+            for (x = 0; x < width; x++) {
+                rlens[0] = 0;
+                for (h = b = y = 0; y < width; y++) {
+                    if ((b1 = qrframe[x + width * y]) == b)
+                        rlens[h]++;
+                    else
+                        rlens[++h] = 1;
+                    b = b1;
+                }
+                thisbad += badruns(h);
+            }
+            return thisbad;
+        }
+        
+        function genframe(instring)
+        {
+            var x, y, k, t, v, i, j, m;
+        
+        // find the smallest version that fits the string
+            t = instring.length;
+            version = 0;
+            do {
+                version++;
+                k = (ecclevel - 1) * 4 + (version - 1) * 16;
+                neccblk1 = eccblocks[k++];
+                neccblk2 = eccblocks[k++];
+                datablkw = eccblocks[k++];
+                eccblkwid = eccblocks[k];
+                k = datablkw * (neccblk1 + neccblk2) + neccblk2 - 3 + (version <= 9);
+                if (t <= k)
+                    break;
+            } while (version < 40);
+        
+        // FIXME - insure that it fits insted of being truncated
+            width = 17 + 4 * version;
+        
+        // allocate, clear and setup data structures
+            v = datablkw + (datablkw + eccblkwid) * (neccblk1 + neccblk2) + neccblk2;
+            for( t = 0; t < v; t++ )
+                eccbuf[t] = 0;
+            strinbuf = instring.slice(0);
+        
+            for( t = 0; t < width * width; t++ )
+                qrframe[t] = 0;
+        
+            for( t = 0 ; t < (width * (width + 1) + 1) / 2; t++)
+                framask[t] = 0;
+        
+        // insert finders - black to frame, white to mask
+            for (t = 0; t < 3; t++) {
+                k = 0;
+                y = 0;
+                if (t == 1)
+                    k = (width - 7);
+                if (t == 2)
+                    y = (width - 7);
+                qrframe[(y + 3) + width * (k + 3)] = 1;
+                for (x = 0; x < 6; x++) {
+                    qrframe[(y + x) + width * k] = 1;
+                    qrframe[y + width * (k + x + 1)] = 1;
+                    qrframe[(y + 6) + width * (k + x)] = 1;
+                    qrframe[(y + x + 1) + width * (k + 6)] = 1;
+                }
+                for (x = 1; x < 5; x++) {
+                    setmask(y + x, k + 1);
+                    setmask(y + 1, k + x + 1);
+                    setmask(y + 5, k + x);
+                    setmask(y + x + 1, k + 5);
+                }
+                for (x = 2; x < 4; x++) {
+                    qrframe[(y + x) + width * (k + 2)] = 1;
+                    qrframe[(y + 2) + width * (k + x + 1)] = 1;
+                    qrframe[(y + 4) + width * (k + x)] = 1;
+                    qrframe[(y + x + 1) + width * (k + 4)] = 1;
+                }
+            }
+        
+        // alignment blocks
+            if (version > 1) {
+                t = adelta[version];
+                y = width - 7;
+                for (;;) {
+                    x = width - 7;
+                    while (x > t - 3) {
+                        putalign(x, y);
+                        if (x < t)
+                            break;
+                        x -= t;
+                    }
+                    if (y <= t + 9)
+                        break;
+                    y -= t;
+                    putalign(6, y);
+                    putalign(y, 6);
+                }
+            }
+        
+        // single black
+            qrframe[8 + width * (width - 8)] = 1;
+        
+        // timing gap - mask only
+            for (y = 0; y < 7; y++) {
+                setmask(7, y);
+                setmask(width - 8, y);
+                setmask(7, y + width - 7);
+            }
+            for (x = 0; x < 8; x++) {
+                setmask(x, 7);
+                setmask(x + width - 8, 7);
+                setmask(x, width - 8);
+            }
+        
+        // reserve mask-format area
+            for (x = 0; x < 9; x++)
+                setmask(x, 8);
+            for (x = 0; x < 8; x++) {
+                setmask(x + width - 8, 8);
+                setmask(8, x);
+            }
+            for (y = 0; y < 7; y++)
+                setmask(8, y + width - 7);
+        
+        // timing row/col
+            for (x = 0; x < width - 14; x++)
+                if (x & 1) {
+                    setmask(8 + x, 6);
+                    setmask(6, 8 + x);
+                }
+                else {
+                    qrframe[(8 + x) + width * 6] = 1;
+                    qrframe[6 + width * (8 + x)] = 1;
+                }
+        
+        // version block
+            if (version > 6) {
+                t = vpat[version - 7];
+                k = 17;
+                for (x = 0; x < 6; x++)
+                    for (y = 0; y < 3; y++, k--)
+                        if (1 & (k > 11 ? version >> (k - 12) : t >> k)) {
+                            qrframe[(5 - x) + width * (2 - y + width - 11)] = 1;
+                            qrframe[(2 - y + width - 11) + width * (5 - x)] = 1;
+                        }
+                else {
+                    setmask(5 - x, 2 - y + width - 11);
+                    setmask(2 - y + width - 11, 5 - x);
+                }
+            }
+        
+        // sync mask bits - only set above for white spaces, so add in black bits
+            for (y = 0; y < width; y++)
+                for (x = 0; x <= y; x++)
+                    if (qrframe[x + width * y])
+                        setmask(x, y);
+        
+        // convert string to bitstream
+        // 8 bit data to QR-coded 8 bit data (numeric or alphanum, or kanji not supported)
+            v = strinbuf.length;
+        
+        // string to array
+            for( i = 0 ; i < v; i++ )
+                eccbuf[i] = strinbuf.charCodeAt(i);
+            strinbuf = eccbuf.slice(0);
+        
+        // calculate max string length
+            x = datablkw * (neccblk1 + neccblk2) + neccblk2;
+            if (v >= x - 2) {
+                v = x - 2;
+                if (version > 9)
+                    v--;
+            }
+        
+        // shift and repack to insert length prefix
+            i = v;
+            if (version > 9) {
+                strinbuf[i + 2] = 0;
+                strinbuf[i + 3] = 0;
+                while (i--) {
+                    t = strinbuf[i];
+                    strinbuf[i + 3] |= 255 & (t << 4);
+                    strinbuf[i + 2] = t >> 4;
+                }
+                strinbuf[2] |= 255 & (v << 4);
+                strinbuf[1] = v >> 4;
+                strinbuf[0] = 0x40 | (v >> 12);
+            }
+            else {
+                strinbuf[i + 1] = 0;
+                strinbuf[i + 2] = 0;
+                while (i--) {
+                    t = strinbuf[i];
+                    strinbuf[i + 2] |= 255 & (t << 4);
+                    strinbuf[i + 1] = t >> 4;
+                }
+                strinbuf[1] |= 255 & (v << 4);
+                strinbuf[0] = 0x40 | (v >> 4);
+            }
+        // fill to end with pad pattern
+            i = v + 3 - (version < 10);
+            while (i < x) {
+                strinbuf[i++] = 0xec;
+                // buffer has room    if (i == x)      break;
+                strinbuf[i++] = 0x11;
+            }
+        
+        // calculate and append ECC
+        
+        // calculate generator polynomial
+            genpoly[0] = 1;
+            for (i = 0; i < eccblkwid; i++) {
+                genpoly[i + 1] = 1;
+                for (j = i; j > 0; j--)
+                    genpoly[j] = genpoly[j]
+                    ? genpoly[j - 1] ^ gexp[modnn(glog[genpoly[j]] + i)] : genpoly[j - 1];
+                genpoly[0] = gexp[modnn(glog[genpoly[0]] + i)];
+            }
+            for (i = 0; i <= eccblkwid; i++)
+                genpoly[i] = glog[genpoly[i]]; // use logs for genpoly[] to save calc step
+        
+        // append ecc to data buffer
+            k = x;
+            y = 0;
+            for (i = 0; i < neccblk1; i++) {
+                appendrs(y, datablkw, k, eccblkwid);
+                y += datablkw;
+                k += eccblkwid;
+            }
+            for (i = 0; i < neccblk2; i++) {
+                appendrs(y, datablkw + 1, k, eccblkwid);
+                y += datablkw + 1;
+                k += eccblkwid;
+            }
+        // interleave blocks
+            y = 0;
+            for (i = 0; i < datablkw; i++) {
+                for (j = 0; j < neccblk1; j++)
+                    eccbuf[y++] = strinbuf[i + j * datablkw];
+                for (j = 0; j < neccblk2; j++)
+                    eccbuf[y++] = strinbuf[(neccblk1 * datablkw) + i + (j * (datablkw + 1))];
+            }
+            for (j = 0; j < neccblk2; j++)
+                eccbuf[y++] = strinbuf[(neccblk1 * datablkw) + i + (j * (datablkw + 1))];
+            for (i = 0; i < eccblkwid; i++)
+                for (j = 0; j < neccblk1 + neccblk2; j++)
+                    eccbuf[y++] = strinbuf[x + i + j * eccblkwid];
+            strinbuf = eccbuf;
+        
+        // pack bits into frame avoiding masked area.
+            x = y = width - 1;
+            k = v = 1;         // up, minus
+            /* inteleaved data and ecc codes */
+            m = (datablkw + eccblkwid) * (neccblk1 + neccblk2) + neccblk2;
+            for (i = 0; i < m; i++) {
+                t = strinbuf[i];
+                for (j = 0; j < 8; j++, t <<= 1) {
+                    if (0x80 & t)
+                        qrframe[x + width * y] = 1;
+                    do {        // find next fill position
+                        if (v)
+                            x--;
+                        else {
+                            x++;
+                            if (k) {
+                                if (y != 0)
+                                    y--;
+                                else {
+                                    x -= 2;
+                                    k = !k;
+                                    if (x == 6) {
+                                        x--;
+                                        y = 9;
+                                    }
+                                }
+                            }
+                            else {
+                                if (y != width - 1)
+                                    y++;
+                                else {
+                                    x -= 2;
+                                    k = !k;
+                                    if (x == 6) {
+                                        x--;
+                                        y -= 8;
+                                    }
+                                }
+                            }
+                        }
+                        v = !v;
+                    } while (ismasked(x, y));
+                }
+            }
+        
+        // save pre-mask copy of frame
+            strinbuf = qrframe.slice(0);
+            t = 0;           // best
+            y = 30000;         // demerit
+        // for instead of while since in original arduino code
+        // if an early mask was "good enough" it wouldn't try for a better one
+        // since they get more complex and take longer.
+            for (k = 0; k < 8; k++) {
+                applymask(k);      // returns black-white imbalance
+                x = badcheck();
+                if (x < y) { // current mask better than previous best?
+                    y = x;
+                    t = k;
+                }
+                if (t == 7)
+                    break;       // don't increment i to a void redoing mask
+                qrframe = strinbuf.slice(0); // reset for next pass
+            }
+            if (t != k)         // redo best mask - none good enough, last wasn't t
+                applymask(t);
+        
+        // add in final mask/ecclevel bytes
+            y = fmtword[t + ((ecclevel - 1) << 3)];
+            // low byte
+            for (k = 0; k < 8; k++, y >>= 1)
+                if (y & 1) {
+                    qrframe[(width - 1 - k) + width * 8] = 1;
+                    if (k < 6)
+                        qrframe[8 + width * k] = 1;
+                    else
+                        qrframe[8 + width * (k + 1)] = 1;
+                }
+            // high byte
+            for (k = 0; k < 7; k++, y >>= 1)
+                if (y & 1) {
+                    qrframe[8 + width * (width - 7 + k)] = 1;
+                    if (k)
+                        qrframe[(6 - k) + width * 8] = 1;
+                    else
+                        qrframe[7 + width * 8] = 1;
+                }
+        
+        // return image
+            return qrframe;
+        }
+        
+        var wd, ht, qrc, qf;
+        function setupqr(){
+        //    window.scrollTo(0,1)
+            mp = document.getElementById("mapcanv");
+            qrd = document.getElementById("qrdiv");
+        
+            wd = 700;
+            ht = 700;
+        
+            var elem = document.getElementById('qrcanv');
+            qrc = elem.getContext('2d');
+            qrc.canvas.width = wd;
+            qrc.canvas.height = ht;
+            qrc.fillStyle = '#eee';
+            qrc.fillRect(0,0,wd,ht);
+            document.getElementById("qrcanv").style.display = "none";
+        }
+        
+        function doqr() {
+            hasBeenMade = true;
+
+            d = document;
+            inputs_list = [];
+            inputs_list.push(Number(d.inputs.names1.value+d.inputs.names2.value).toString(36).padStart(3, 0));             //3
+            // inputs_list.push(d.inputs.names3.value);
+            inputs_list.push(Number(d.inputs.match.value).toString(36).padStart(2, 0));                             //2
+            inputs_list.push(Number(d.inputs.teamnumber.value).toString(36).padStart(3, 0));                        //3
+            inputs_list.push(d.inputs.robot.value==""?3:d.inputs.robot.value);                                      //1
+            inputs_list.push(document.inputs.noshow.checked+0);                                                     //1
+            inputs_list.push(Number(d.inputs.location.value).toString(36).padStart(2, 0));                                  //2
+            inputs_list.push((((outposts[4]+0)<<4) + ((outposts[3]+0)<<3) + ((outposts[2]+0)<<2) + ((outposts[1]+0)<<1) + (outposts[0]+0)).toString(36).padStart(1,0)); //1
+
+
+
+/*Auto*/    inputs_list.push(((autoPickup[0]+0)<<2) + ((autoPickup[1]+0)<<1) + (autoPickup[2]+0));                  //15, 1
+            inputs_list.push(Number(percents[0]).toString(36).padStart(2,0));                                       //2
+            inputs_list.push(((parseInt(autoClimb=="None"?0:(autoClimb=="Level1"?1:(autoClimb=="Level2"?2:autoClimb=="Level3"?3:4))) << 3) + ((autoClimbPos[0]+0)<<2) + ((autoClimbPos[1]+0)<<1) + (autoClimbPos[2]+0)).toString(36).padStart(1,0));    //1
+
+/*Tran*/    inputs_list.push(parseInt(((transPickup[0]+0)<<2) + ((transPickup[1]+0)<<1) + (transPickup[2]+0)));     //1
+            inputs_list.push(Number(percents[1]).toString(36).padStart(2,0));                                                    //2
+
+/*Act1*/    inputs_list.push(parseInt(((p1Pickup[0]+0)<<2) + ((p1Pickup[1]+0)<<1) + (p1Pickup[2]+0)));              //1
+            inputs_list.push(Number(percents[2]).toString(36).padStart(2,0));                                                    //2
+
+/*Ina1*/    inputs_list.push(parseInt(((inactive1[0]+0)<<2) + ((inactive1[1]+0)<<1) + (inactive1[2]+0)));           //1
+
+/*Act2*/    inputs_list.push(parseInt(((p2Pickup[0]+0)<<2) + ((p2Pickup[1]+0)<<1) + (p2Pickup[2]+0)));              //1
+            inputs_list.push(Number(percents[3]).toString(36).padStart(2,0));                                                    //2
+
+/*Ina2*/    inputs_list.push(parseInt(((inactive2[0]+0)<<2) + ((inactive2[1]+0)<<1) + (inactive2[2]+0)));           //1
+            
+/*Endg*/    inputs_list.push(parseInt(((endPickup[0]+0)<<2) + ((endPickup[1]+0)<<1) + (endPickup[2]+0)));           //1
+            inputs_list.push(Number(percents[4]).toString(36).padStart(2,0));                                                    //2
+            inputs_list.push(((parseInt(endClimb=="None"?0:(endClimb=="Level1"?1:(endClimb=="Level2"?2:endClimb=="Level3"?3:4))) << 3) + ((endClimbPos[0]+0)<<2) + ((endClimbPos[1]+0)<<1) + (endClimbPos[2]+0)).toString(36).padStart(1,0));           //2
+
+/*Eval*/    inputs_list.push(Number(d.inputs.skill.value).toString(36).padStart(2, 0));                                                  //2
+            inputs_list.push(Number(d.inputs.defense.value).toString(36).padStart(2, 0));                                                //2
+            inputs_list.push(parseInt(d.inputs.died.checked+0));                                                    //1
+
+
+
+            inputs_list.push(Date.now().toString(36));                                                              //8
+            inputs_list = [inputs_list.join("")];
+
+            inputs_list.push(shotPlacesA.join(""));
+            inputs_list.push(shotPlacesC.join(""));
+            inputs_list.push(shotPlaces1.join(""));
+            inputs_list.push(shotPlaces2.join(""));
+            inputs_list.push(shotPlacesE.join(""));
+
+            inputs_list.push(d.inputs.comments.value.split('\n').join(" - "));
+            
+            input = inputs_list.join("|");
+        
+            ecclevel = 1;
+            qf = genframe(input);
+            qrc.lineWidth=1;
+        
+            var i,j;
+            px = wd;
+            if( ht < wd )
+                px = ht;
+            px /= width+2;
+            // px=Math.round(px);
+            qrc.clearRect(0,0,wd,ht);
+            qrc.fillStyle = '#ff44dd';
+            qrc.fillRect(0,0,px*(width+2),px*(width+2));
+            qrc.fillStyle = '#000000';
+            for( i = 0; i < width; i++ )
+                for( j = 0; j < width; j++ )
+                    if( qf[j*width+i] )
+                        qrc.fillRect(px*(i+1),px*(j+1),px,px)
+            document.getElementById("qrdiv").style.display = "block";
+            document.getElementById("qrcanv").style.display = "block";
+            return false;
+        }
+        function hideqr(){
+            document.getElementById("qrcanv").style.display = "none";
+        }
+        var showingPrev = false;
+        function showPrevious(){
+            if(hasBeenMade && !showingPrev){
+                showingPrev = true;
+                document.getElementById("submit").classList.add("unavalable");
+                document.getElementById("qrdiv").style.display = "block";
+                document.getElementById("qrcanv").style.display = "block";
+                document.getElementById("qrcanv").scrollIntoView({ behavior: 'smooth' });
+            }else if(showingPrev){
+                showingPrev = false;
+                document.getElementById("submit").classList.remove("unavalable");
+                document.getElementById("qrdiv").style.display = "none";
+                document.getElementById("qrcanv").style.display = "none";
+            }
+        }
+    </script>
+    <style>
+*{
+    touch-action: manipulation;
+}
+body{
+    margin:0px;
+    padding:0px;
+    background-color: #000000;
+}
+.increment{
+    margin:0px;
+    font-size:xx-large;
+}
+h1, h2, h3, p, h6, h4{
+    font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    color: #ff44dd;
+    text-align:center;
+    
+}
+p{
+    margin:8px;
+}
+label{
+    font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    color: #ffafd8;
+    text-align:center;
+}
+h3{
+    margin-top:32px;
+    margin-bottom:18px;
+    font-size:x-large;
+}
+h1{
+    margin-bottom:36px;
+    color: #000000;
+    background-color: #f4d;
+    margin-right: auto;
+    margin-left: auto;
+    padding: 10px;
+    /* width: 200px; */
+
+}
+.title{
+    color:#000000;
+    margin-top: 0px;
+    margin-left: auto;
+    margin-right: auto;
+    font-weight:900;
+    font-size:48px;
+    width: auto;
+    padding: 30px;
+    background-color: #ff44dd;
+    background-image: none;
+}
+.preMatch{
+    margin-top: 0px;
+}
+.titleBox {
+    height: 75px;
+    width: 100%;
+    background-color: #ff44dd;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+table {
+    width: 80%;
+    max-width: 500px;
+    margin: auto;
+}
+.table {
+    display: table;
+    width: 80%;
+    max-width: 500px;
+    margin: auto;
+}
+.tr {
+    display: table-row;
+}
+.leftAligned {
+    display: table-cell;
+    width: 25%;
+}
+.centerLeftAligned {
+    text-align: right;
+    padding-right: 50px;
+    display: table-cell;
+    width: 37.5%;
+}
+.centerLeftAligned p{
+    text-align: right;
+}
+.centerAligned {
+    display: table-cell;
+    text-align: center;
+    width: 25%;
+}
+.centerRightAligned {
+    text-align: left;
+    padding-left: 50px;
+    display: table-cell;
+    width: 37.5%;
+}
+.centerRightAligned p{
+    text-align: left;
+}
+.rightAligned {
+    display: table-cell;
+    text-align: right;
+    width: 25%;
+}
+.error{
+    outline: 2px solid red;
+}
+.unavalable h2{
+    color: grey;
+}
+.unavalable{
+    color: grey;
+}
+
+input, label {
+    text-align: center;
+    font-size: larger;
+}
+input[type="number"] {
+    width: 8%;
+    font-size: xx-large;
+}
+input[type="radio"], input[type="checkbox"] {
+    align-items: center;
+    max-width: 500px;
+}
+input[type="number"].BIG {
+    width: 175px;
+    height: 50;
+}
+input[type="range"] {
+    width: 80%;
+    max-width: 500px;
+}
+input[type="text"].initials {
+    width: 75px;
+    height: 50;
+}
+#names{
+    width: calc((400px - 24px)/3);
+    height: 25px;
+}
+#locationP{
+    position: relative;
+    top: -85px;
+    margin-left: 0px;
+    margin-right: 0px;
+    left: 20%;
+    right: 20%;
+    width: 60%;
+}
+#location{
+    -webkit-appearance: none; /* Remove default styling in Chrome/Safari */
+    appearance: none;
+    background: transparent;
+    touch-action: none;
+    width: 100%;
+    margin-left: 0px;
+    margin-right: 0px;
+}
+#location::-webkit-slider-thumb{
+    -webkit-appearance: none;
+    appearance: none;
+    width: 25px;
+    height: 25px;
+    background: #fff;
+}
+.BadAverageGood tr td h3{
+    margin: 0px;
+}
+
+.qrdiv{
+    text-align:center;
+    margin:auto;
+    display: none;
+    height: fit-content;
+}
+.qrcanv{
+    margin:auto;
+    display: none;
+}
+.popup {
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.9);
+    display: none;
+}
+.show {
+    display: block;
+}
+.popup-content {
+    background-color: white;
+    margin: 50% auto;
+    padding: 2px;
+    border: 1px solid #888888;
+    width: 50%;
+    font-weight: bolder;
+}
+.popup-content button {
+    display: block;
+    margin: 0 auto;
+}
+#prevQR{
+    width: 200px;
+    height: 200px;
+}
+.qrcode{
+    width:80%;
+    max-height:80%;
+    margin:10%;
+}
+/* Add this new rule to define the maximum size of your component */
+.fixed-width-wrapper {
+    width: 400px; /* Set your desired smaller fixed width here (e.g., 300px, 50%) */
+    height: 400px;
+    margin: 0 auto; /* Optional: Centers the component on the page */
+}
+
+/* The existing CSS rules ensure everything inside scales proportionally */
+.image-grid-container {
+    position: relative;
+    display: inline-block;
+    width: 100%; /* Now 100% of the 400px wrapper */
+    height: 100%;
+}
+
+.main-image {
+    display: block;
+    width: 100%; /* Make image responsive */
+    height: 100%;
+}
+
+.grid-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    /* Create a 4x4 grid of equal size cells */
+    grid-template-columns: repeat(12, 1fr);
+}
+.grid-cell {
+    /* border: 1px, white, solid; */
+    /* Default color and styling */
+    transition: background-color 0.3s ease; /* Smooth visual transition */
+}
+.touched-cell-perm{
+    /* The color that appears while the 5-second timer is active */
+    background-color: rgba(0, 255, 0, 0.4); /* Green color when touched */
+}
+.touched-cell-temp{
+    /* The color that appears while the 5-second timer is active */
+    background-color: rgba(0, 255, 0, 1); /* Green color when touched */
+}
+    </style>
+</head>
+<body onload="setupqr(), showPrevious()">
+    <div class="scouting_form">
+        <div class="titleBox" id="top">
+            <h1 style="margin: 0px;">Team 3181 Scouting</h1>
+        </div>
+    <!-- Simple JS to implement buttons -->
+    <script>
+        function increment(id) {
+            document.getElementById(id).stepUp();
+        }
+        function decrement(id) {
+            document.getElementById(id).stepDown();
+        }
+    </script>
+    <!-- HTML Form to take inputs for qr code -->
+    <form name="inputs" onSubmit="return false" id="scoutingForm">
+        
+<!--PRE MATCH-->
+        <br><br>
+        <h1 class="preMatch">Pre-match</h1>
+
+        <p><label for="names">Scouter Name</label></p>
+        <p style="width: 400px; margin: auto;"><select type="select" id="names" name="names1" class="required" value="">
+            <option value="">--Your name--</option>
+            <option value=00>Darren</option>
+            <option value=01>Yusuf</option>
+            <option value=02>Robert</option>
+            <option value=03>Dylan</option>
+            <option value=04>Rocco</option>
+            <option value=05>Jack</option>
+            <option value=06>Joshua</option>
+            <option value=07>Tianze</option>
+            <option value=08>Evie</option>
+            <option value=09>Cece</option>
+            <option value=10>Nathan</option>
+            <option value=11>Selena</option>
+            <option value=12>Kimmie</option>
+            <option value=13>Izzy</option>
+            <option value=14>Sophia</option>
+            <option value=15>Mila</option>
+            <option value=16>Jennifer</option>
+            <option value=17>Liz</option>
+            <option value=21>Other (Comments)</option>
+        </select></p>
+        <p><label for="names">Partners</label></p>
+        <p style="width: 400px; margin: auto;">
+            <select type="text" id="names" name="names2" class="required" value="">
+                <option value="">--Your name--</option>
+                <option value=00>Darren</option>
+                <option value=01>Yusuf</option>
+                <option value=02>Robert</option>
+                <option value=03>Dylan</option>
+                <option value=04>Rocco</option>
+                <option value=05>Jack</option>
+                <option value=06>Joshua</option>
+                <option value=07>Tianze</option>
+                <option value=08>Evie</option>
+                <option value=09>Cece</option>
+                <option value=10>Nathan</option>
+                <option value=11>Selena</option>
+                <option value=12>Kimmie</option>
+                <option value=13>Izzy</option>
+                <option value=14>Sophia</option>
+                <option value=15>Mila</option>
+                <option value=16>Jennifer</option>
+                <option value=17>Liz</option>
+                <option value=21>Other (Comments)</option>
+            </select>
+            <!-- <select type="text" id="names" name="names3" class="required" value="">
+                    <option value="">--Your name--</option>
+                    <option value=0>Alex</option>
+                    <option value=1>Anthony</option>
+                    <option value=2>Crystal</option>
+                    <option value=3>Darren</option>
+                    <option value=4>Elijah</option>
+                    <option value=5>Finnan</option>
+                    <option value=6>Jacob</option>
+                    <option value=7>Jennifer</option>
+                    <option value=8>Jeremiah</option>
+                    <option value=9>Joshua</option>
+                    <option value=10>Liam</option>
+                    <option value=11>Libby</option>
+                    <option value=12>Luka</option>
+                    <option value=13>Melike</option>
+                    <option value=14>Nathan</option>
+                    <option value=15>Robert</option>
+                    <option value=16>Rocco</option>
+                    <option value=17>Sophia</option>
+                    <option value=18>Sophie</option>
+                    <option value=19>William</option>
+                    <option value=20>Xiaohan</option>
+                <option value=21>Other (Comments)</option>
+            </select> -->
+        </p><br><br>
+        <p><label for="match">Match Number</label></p>
+        <p><input type="number" id="match" name="match" class="BIG required" value=""></p>
+        <p style="margin-top:16px;"><label for="teamnumber">Team Number</label></p>
+        <p><input type="number" id="teamnumber" name="teamnumber" class="BIG required" value=""></p>
+
+        <h3>Robot</h3>
+        <div class="table">
+            <div class="tr">
+                    <div class="centerLeftAligned">
+                            <input type="radio" id="red1" name="robot" value=0>
+                            <label for="red1">Red Team</label>
+                    </div>
+                    <div class="centerRightAligned">
+                            <input type="radio" id="blue1" name="robot" value=1>
+                            <label for="blue1">Blue Team</label>
+                    </div>
+            </div>
+    </div>
+        <br>
+        <h3 style="margin-bottom: 10px;">Starting Location</h3>
+        <table style="width: 100%; margin-bottom: 0px;" class="BadAverageGood">
+            <tr>
+                <td colspan="3">
+                    <img class="main-image" style="margin: auto;" src="data:image/png;base64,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">
+                </td>
+            </tr>
+            <tr><td class="leftAligned"><label style="color: #ffafd8; margin-bottom: 0px; text-align: left;">Depot Side</label></td><td style="text-align: center;"><label style="color: #ffafd8; margin-bottom: 0px; text-align: center;">Mid Field</label></td><td class="rightAligned"><label style="color: #ffafd8; margin-bottom: 0px; text-align: right;">Outpost Side</label></td></tr>
+        </table>
+        <p id="locationP"><input type="range" id="location" name="location" min=0 max=1295></p>
+        <p><input type="checkbox" id="noshow" name="noshow" value=1>
+        <label for="noshow">No show</label></p>
+        <br>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--TELE OP-->
+        <h1>Match</h1>
+        <h3 id="telePeriodText" for="telePeriodText">Autonomous</h3>
+        <table style="width: fit-content;">
+            <tr>
+                <td style="text-align: center;"><button type="button" onclick="decPeriod()"><h3 class="increment">&emsp;&lt&emsp;</h3></button></td>
+                <td style="text-align: center;"><select type="number" id="periods" name="telePeriodText" style="margin: auto; height: 43px;" onchange="periodChange(value)">
+                    <option value="Auto">Auto</option>
+                    <option value="Transition Period">Transition Period</option>
+                    <option value="Period One">Period One</option>
+                    <option value="Period Two">Period Two</option>
+                    <option value="Endgame">Endgame</option>
+                </select></td>
+                <td style="text-align: center;"><button type="button" onclick="incPeriod()"><h3 class="increment">&emsp;&gt&emsp;</h3></button></td>
+            </tr>
+        </table>
+        <br>
+        <div class="fixed-width-wrapper">
+            <div class="image-grid-container">
+                <img class="main-image" style="rotate: -90deg;" src='data:image/png;base64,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'>
+                <div class="grid-overlay" id="grid-overlayA"></div>
+                <div class="grid-overlay" id="grid-overlayT"></div>
+                <div class="grid-overlay" id="grid-overlay1"></div>
+                <div class="grid-overlay" id="grid-overlay2"></div>
+                <div class="grid-overlay" id="grid-overlayE"></div>
+            </div>
+        </div>
+        <div>
+            <p>
+                <button id="undo-grid">Undo</button>
+            </p>
+        </div>
+        <!-- This is the pick up input area -->
+        <h3>Pick Up:</h3>
+        <table style="width:100%;">
+        <tr>
+            <td class="leftAligned">
+        <p><input type="checkbox" id="depotFuel" name="depotFuel" value=1 onchange="pickUpChange()">
+        <label for="depotFuel">Depot</label></p>
+            </td>
+            <td class="centerAligned">
+        <p><input type="checkbox" id="substionFuel" name="substionFuel" value=1 onchange="pickUpChange()">
+        <label for="substionFuel">Substation</label></p>
+            </td>
+            <td class="rightAligned">
+        <p><input type="checkbox" id="nuetralFuel" name="nuetralFuel" value=1 onchange="pickUpChange()">
+        <label for="nuetralFuel">Nuetral Zone</label></p>
+            </td>
+        </tr>
+        </table>
+        <div>
+            <!-- This is the active sub-period -->
+            <div style="width: 50%; float: left;" class="periods" id="activeTelePeriod">
+                <h3 class="pickUpTitle">Active</h3>
+                <p>
+                    <input type="checkbox" id="outpost" name="outpost" value=1 onchange='pushedChange()'>
+                    <label for="outpost">Pushed in Outpost?</label>
+                </p>
+                <h3 class="pickUpTitle">Accuracy</h3>
+                <p id="accuracyNumbers">0%<input type="range" id="shotsMiss" name="shotsMiss" min=0 value=0 max=1295 onchange='percentChange()'>100%</p>
+            </div>
+            
+            <!-- This is the inactive sub-period -->
+            <div style="width: 50%; float: right;" class="periods" id="inactiveTelePeriod">
+                <h3 class="pickUpTitle">Inactive</h3>
+                <br>
+                <p>
+                    <label for="inctiveDefense">Played Defense</label>
+                    <input type="checkbox" name="inctiveDefense" id="inctiveDefense" onchange="inactiveChange()">
+                </p>
+                <br>
+                <p>
+                    <label for="inctiveRelaoded">Picked Up Fuel</label>
+                    <input type="checkbox" name="inctiveRelaoded" id="inctiveRelaoded" onchange="inactiveChange()">
+                </p>
+                <br>
+                <p>
+                    <label for="inctiveOutpost">Pushed into Outpost</label>
+                    <input type="checkbox" name="inctiveOutpost" id="inctiveOutpost" onchange="inactiveChange()">
+                </p>
+            </div>
+
+            <!-- This is the climbing input area -->
+            <div style="width: 50%; float: right;" class="periods" id="endgameTelePeriod">
+                <h3 class="pickUpTitle">Climbing</h3>
+                <div class="centerAligned">
+                    <p style="display: inline;" class="centerLeftAligned">
+                        <input type="radio" id="None" name="endgame" value="None" checked onchange="climbChange()">
+                        <label for="None">None</label>
+                    </p>
+                    <p style="display: inline;" class="centerRightAligned">
+                        <input type="radio" id="Level1" name="endgame" value="Level1" onchange="climbChange()">
+                        <label for="Level1">Level 1</label>
+                    </p>
+                </div><br>
+                <div class="centerAligned">
+                    <p style="display: inline;" class="centerLeftAligned">
+                        <input type="radio" id="Level2" name="endgame" value="Level2" onchange="climbChange()">
+                        <label for="Level2">Level 2</label>
+                    </p>
+                    <p style="display: inline;" class="centerRightAligned">
+                        <input type="radio" id="Level3" name="endgame" value="Level3" onchange="climbChange()">
+                        <label for="Level3">Level 3</label>
+                    </p>
+                </div>
+
+                <h3 class="pickUPTitel">Position</h3>
+                <div class="centerAligned">
+                    <p style="display: inline;" class="leftAligned">
+                        <input type="checkbox" id="Left" name="left" value="Left" onchange="climbPosChange()">
+                        <label for="Left">Left</label>
+                    </p>
+                    <p style="display: inline;" class="centerAligned">
+                        <input type="checkbox" id="Center" name="center" value="Center" onchange="climbPosChange()">
+                        <label for="Center">Center</label>
+                    </p>
+                    <p style="display: inline;" class="rightAligned">
+                        <input type="checkbox" id="Right" name="right" value="Right" onchange="climbPosChange()">
+                        <label for="Right">Right</label>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <br>
+        <div style="clear: both;"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+<!--POST MATCH-->
+        <h1>Post-Match</h1>
+        <br>
+        <h3><label for="skill">Skill of Driver and Operator</label></h3>
+        <table style="width: 100%; margin-bottom: 0px;" class="BadAverageGood"><tr><td class="leftAligned"><p style="margin-bottom: 0px;">Bad</p></td><td class="center"><p style="margin-bottom: 0px;">Average</p></td><td class="rightAligned"><p style="margin-bottom: 0px;">Good</p></td></tr></table>
+        <p><input type="range" id="skill" name="skill" min=0 value=0 max=1295 style="margin-top: 0px;"></p><br>
+        <h3><label for="defense">Defense of Driver and Operator</label></h3>
+        <table style="width: 100%; margin-bottom: 0px;" class="BadAverageGood"><tr><td class="leftAligned"><h4 style="margin-bottom: 0px;">Bad</h4></td><td class="center"><p style="margin-bottom: 0px;">Average</p></td><td class="rightAligned"><p style="margin-bottom: 0px;">Good</p></td></tr></table>
+        <p><input type="range" id="defense" name="defense" min=0 value=0 max=1295 style="margin-top: 0px;"></p><br>
+        <p>
+        <input type="checkbox" id="died" name="died" value=1>
+        <label for="died">Died, Tipped, or Dammaged</label><br>
+        </p><br>
+
+        <label for="comments" style="margin-left: 25px;">Comments</label><br>
+        <textarea id="comments" name="comments" cols="32" rows="8" class="required" style="margin-left: 25px;" value=""></textarea><br><br><br>
+        <button type="submit" id="submit" style="margin-left: 25px;"><h2>Make QR Code</h2></button>
+        <button id="reset-button"><h2>Clear Data</h2></button></a>
+        <button type="previous" id="previous" onclick="showPrevious()"><h2>Show Previous QR Code</h2></button></a>
+
+        
+    </form>
+</div>
+
+<div id="qrdiv" class="qrdiv">
+    <canvas id="qrcanv" class="qrcode"></canvas>
+</div>
+
+<div id="myPopup" class="popup">
+    <div class="popup-content">
+            <h3>Previous QR Code</h3>
+            <canvas id="prevQR"></canvas>
+    </div>
+</div>
+
+<div id="backGround" style="background-color: grey; opacity: 80%; width: 100%; height: 100%; position: fixed; top: 0px; display: none;"></div>
+<div id="clear" style="background-color: whitesmoke; width: 60%; margin: auto; position: fixed; top: calc(50% - 65px); opacity: 100%; left: 20%; display: none;">
+    <h3>Are You Sure You Want To Clear?</h3>
+    <p style="color: #000000;">Data entered before scanning the QR Code<br>will be lost <b>forever</b></p><br>
+    <button type="reset" id="confirm-button" style="width: 30%; margin-left: 13.3%; background-color: whitesmoke;"><h2>Clear</h2></button>
+    <button id="cancel-button" class="cancel-button" onclick="removePopup()" style="width: 30%; margin-left: 13.4%; background-color: whitesmoke;"><h2>Cancel</h2></button>
+    <br><br>
+</div>
+<div id="switch" style="background-color: whitesmoke; width: 60%; margin: auto; position: fixed; top: calc(50% - 200px); opacity: 100%; left: 20%; display: none;">
+    <h3>Time to Switch!</h3>
+    <p style="color: #000000;">Please hand this tablet to the scouter to the right of your name.</p><br><br>
+    <button type="reset" id="ok-button" class="cancel-button" onclick="removePopup()" style="width: 30%; margin-left: 35%; background-color: whitesmoke;"><h2>Ok</h2></button><br><br>
+</div>
+<div id="tooLarge" style="background-color: whitesmoke; width: 60%; margin: auto; position: fixed; top: calc(50% - 200px); opacity: 100%; left: 20%; display: none;">
+    <h3>Make sure your Match and Team Number are correct</h3>
+    <p style="color: #000000;">If this is a mistake, type a zero and put in the number in the comments</p><br><br>
+    <button type="reset" id="ok-button" class="cancel-button" onclick="removePopup()" style="width: 30%; margin-left: 35%; background-color: whitesmoke;"><h2>Ok</h2></button><br><br>
+</div>
+
+
+
+<script>
+    let isShooting = false;
+    let shotStart;
+    
+    let autoClimb = "None";
+    let endClimb = "None";
+
+    let shotPlacesA = [];
+    let shotPlacesC = [];
+    let shotPlaces1 = [];
+    let shotPlaces2 = [];
+    let shotPlacesE = [];
+
+    let autoPickup = [false, false, false];
+    let transPickup = [false, false, false];
+    let p1Pickup = [false, false, false];
+    let p2Pickup = [false, false, false];
+    let endPickup = [false, false, false];
+
+    let inactive1 = [false, false, false];
+    let inactive2 = [false, false, false];
+
+    let outposts = [false, false, false, false, false];
+
+    let percents = [0, 0, 0, 0, 0];
+
+    let autoClimbPos = [false, false, false];
+    let endClimbPos = [false, false, false];
+    
+    document.getElementById('reset-button').addEventListener('click', (event) => {
+        document.getElementById('clear').style.display = "block";
+        document.getElementById('backGround').style.display = "block";
+    });
+
+    function removePopup() {
+        document.getElementById('clear').style.display = "none";
+        document.getElementById('switch').style.display = "none";
+        document.getElementById('backGround').style.display = "none";
+        document.getElementById('tooLarge').style.display = "none";
+    };
+    
+    document.getElementById('confirm-button').addEventListener('click', (event) => {
+        event.preventDefault();
+        document.getElementById('clear').style.display = "none";
+        document.getElementById('backGround').style.display = "none";
+        document.getElementById("top").scrollIntoView({ behavior: 'smooth' });
+        hideqr();
+        color=document.inputs.robot.value;
+        names=[document.inputs.names1.value, document.inputs.names2.value/*, document.inputs.names3.value*/];
+        match = parseInt(document.inputs.match.value);
+
+        document.getElementById("scoutingForm").reset();
+        document.inputs.names1.value = names[0];
+        document.inputs.names2.value = names[1];
+        // document.inputs.names3.value = names[2];
+        document.inputs.match.value = match+1;
+        document.inputs.robot.value = color;
+        document.inputs.comments.value = "";
+        if((document.inputs.match.value-1) % 5 == 0){
+            document.getElementById('switch').style.display = "block";
+            document.getElementById('backGround').style.display = "block";
+        }
+        
+        isShooting = false;
+        shotStart;
+        
+        autoClimb = "None";
+        endClimb = "None";
+
+        shotPlacesA = [];
+        shotPlacesC = [];
+        shotPlaces1 = [];
+        shotPlaces2 = [];
+        shotPlacesE = [];
+
+        autoPickup = [false, false, false];
+        transPickup = [false, false, false];
+        p1Pickup = [false, false, false];
+        p2Pickup = [false, false, false];
+        endPickup = [false, false, false];
+
+        inactive1 = [false, false, false];
+        inactive2 = [false, false, false];
+
+        outposts = [false, false, false, false, false];
+
+        percents = [0, 0, 0, 0, 0];
+
+        autoClimbPos = [false, false, false];
+        endClimbPos = [false, false, false];
+
+        resetGrid();
+        periodChange("Auto");
+
+        if(showingPrev){
+            showPrevious();
+        }
+    });
+
+    function resetGrid(){
+        const gridOverlays = document.getElementsByClassName('grid-overlay');
+        for(let j = 0; j<gridOverlays.length; j++){
+            for (let i = 0; i < gridOverlays[j].children.length; i++) {
+                const cell = gridOverlays[j].children[i];
+                cell.classList.remove('touched-cell-temp');
+                cell.classList.remove('touched-cell-perm');
+                cell.setAttribute("Data-Shots", 0);
+            }
+        }
+    }
+    
+    document.getElementById('submit').addEventListener('click', (event) => {
+        event.preventDefault();
+        if(!showingPrev){
+            if((Number(document.inputs.teamnumber.value) > 46655 || Number(document.inputs.teamnumber.value) < 0) || (Number(document.inputs.match.value) > 1295 || Number(document.inputs.match.value) < 0)){
+                document.getElementById("backGround").style.display = "block";
+                document.getElementById("tooLarge").style.display = "block";
+            }else{
+                elements = document.querySelectorAll(".required");
+                qr = true;
+                for(i=0; i<elements.length; i++){
+                    if(elements[i].value == ""){
+                        elements[i].scrollIntoView({ behavior: 'smooth', block: "center"});
+                        elements[i].classList.add('error');
+                        qr = false;
+                    }else{
+                        elements[i].classList.remove("error");
+                    }
+                }
+                if(qr){
+                    doqr();
+                    document.getElementById("qrcanv").scrollIntoView({ behavior: 'smooth', block: "center"});
+                }
+            }
+        }
+    });
+    function findJ(period){
+        period = findPeriod(period);
+        if(period == "Autonomous"){return 0;}
+        if(period == "Transition Period"){return 1;}
+        if(period == "Period One"){return 2;}
+        if(period == "Period Two"){return 3;}
+        if(period == "Endgame"){return 4;}
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        let period = "Autonomous";
+        periodChange(period);
+
+        function findShotPlaces(period){
+            period = findPeriod(period);
+            if(period == "Autonomous"){return shotPlacesA;}
+            if(period == "Transition Period"){return shotPlacesC;}
+            if(period == "Period One"){return shotPlaces1;}
+            if(period == "Period Two"){return shotPlaces2;}
+            if(period == "Endgame"){return shotPlacesE;}
+        }
+        function findGridOverlay(period){
+            period = findPeriod(period);
+            if(period == "Autonomous"){return document.getElementById('grid-overlayA');}
+            if(period == "Transition Period"){return document.getElementById('grid-overlayT');}
+            if(period == "Period One"){return document.getElementById('grid-overlay1');}
+            if(period == "Period Two"){return document.getElementById('grid-overlay2');}
+            if(period == "Endgame"){return document.getElementById('grid-overlayE');}
+        }
+        const gridOverlays = document.getElementsByClassName('grid-overlay');
+        const undo = document.getElementById('undo-grid');
+        const rows = 12;
+        const cols = 12;
+        // A map to keep track of active timeout IDs for each cell
+
+        // 1. Generate the grid cells (this part stays the same)
+        for(let j = 0; j<gridOverlays.length; j++){
+            for (let i = 0; i < rows * cols; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('grid-cell');
+                cell.classList.add('grid-cell'+j);
+                cell.id = (`${i+1}`).padStart(3, 0);
+                cell.classList.add('grid-cell'+j+cell.id);
+                gridOverlays[j].appendChild(cell);
+            }
+            gridOverlays[j].addEventListener('click', handleInteraction);
+        }
+
+        // 2. Add event listeners
+        undo.addEventListener('click', remove);
+        // gridOverlay.addEventListener('touchend', handleInteraction);
+
+        function handleInteraction(event) {
+            let period = document.getElementById("telePeriodText").textContent;
+            let targetCell = event.target.closest('.grid-cell'+findJ(period));
+            if (!targetCell || !findGridOverlay(period).contains(targetCell)) {
+                return; // Exit if the clicked area isn't a grid cell
+            }
+
+            findShotPlaces(period).push([Number(targetCell.id).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+
+            if (isShooting) {
+                // If it's already active, clear the existing timer and revert immediately
+                if(shotStart!=null){
+                    shotStart.classList.add('touched-cell-perm'); // Revert color
+                    shotStart.classList.remove("touched-cell-temp");
+                    if(shotStart.getAttribute("data-shots")==null){
+                        shotStart.setAttribute("data-shots", 1);
+                    }else{
+                        shotStart.setAttribute("data-shots", parseInt(shotStart.getAttribute("data-shots"))+1);
+                    }
+                }
+                targetCell.classList.remove('touched-cell-temp'); // Revert the color
+                targetCell.classList.add('touched-cell-perm'); // Revert color
+                if(targetCell.getAttribute("data-shots")==null){
+                    targetCell.setAttribute("data-shots", 1);
+                }else if(targetCell!=shotStart){
+                    targetCell.setAttribute("data-shots", parseInt(targetCell.getAttribute("data-shots"))+1);
+                }
+                isShooting = false;
+                shotStart = null;
+            } else {
+                // --- Logic for the first click ---
+                shotStart = targetCell;
+                targetCell.classList.add('touched-cell-temp'); // Change color immediately
+                isShooting = true;
+                // targetCell.classList.add('touched-cell-perm'); // Revert color
+            }
+        }
+
+        function remove(){
+            let period = document.getElementById("telePeriodText").textContent;
+            if(findShotPlaces(period).length==0){return;}
+            shotStart = null;
+            if(!isShooting){shotStart = document.getElementsByClassName("grid-cell"+findJ(period)+parseInt(findShotPlaces(period)[findShotPlaces(period).length-2].slice(0, 2),36).toString().padStart(3, 0))[0]; shotStart.classList.add("touched-cell-temp");}
+            let removed = document.getElementsByClassName("grid-cell"+findJ(period)+parseInt(findShotPlaces(period)[findShotPlaces(period).length-1].slice(0, 2),36).toString().padStart(3, 0))[0];
+            // removed.classList.remove('touched-cell-temp'); // Revert color
+            // removed.classList.add('touched-cell-perm'); // Revert color
+            if(removed.classList.contains("touched-cell-perm") && !removed.classList.contains("touched-cell-temp")){
+                if(removed.getAttribute("data-shots")<=1 && removed!=shotStart && shotStart!=null){
+                    shotStart.setAttribute("data-shots", parseInt(shotStart.getAttribute("data-shots"))-1);
+                    removed.style.backgroundColor = null;
+                    removed.classList.remove("touched-cell-perm");
+                    removed.setAttribute("data-shots", 0);
+                }else if(removed.getAttribute("data-shots")>1 && removed!=shotStart && shotStart!=null){
+                    shotStart.setAttribute("data-shots", parseInt(shotStart.getAttribute("data-shots"))-1);
+                    removed.setAttribute("data-shots", parseInt(removed.getAttribute("data-shots"))-1);
+                    removed.classList.add("touched-cell-perm");
+                }else if(removed==shotStart){
+                    // removed.setAttribute("data-shots", parseInt(removed.getAttribute("data-shots"))-1);
+                    removed.setAttribute("data-shots", parseInt(removed.getAttribute("data-shots"))-1);
+                    removed.classList.remove("touched-cell-perm");
+                }else if(shotStart==null){
+                    // removed.setAttribute("data-shots", parseInt(removed.getAttribute("data-shots"))-1);
+                    removed.classList.remove("touched-cell-perm");
+                    removed.style.backgroundColor = null;
+                }
+            }else if(removed.classList.contains("touched-cell-temp") && removed.classList.contains("touched-cell-perm")){
+                removed.classList.remove("touched-cell-temp");
+                if(removed==shotStart){
+                    // removed.setAttribute("data-shots", parseInt(removed.getAttribute("data-shots"))-1);
+                    removed.setAttribute("data-shots", parseInt(removed.getAttribute("data-shots"))-1);
+                    removed.classList.add("touched-cell-temp");
+                }else if(removed.getAttribute("data-shots")<1){
+                    if(removed.getAttribute("data-shots")>0){
+                        removed.setAttribute("data-shots", parseInt(removed.getAttribute("data-shots"))-1);
+                    }
+                    removed.classList.remove("touched-cell-perm");
+                    removed.classList.remove("touched-cell-temp");
+                }
+            }
+            isShooting = !isShooting;
+            findShotPlaces(period).pop();
+        }
+    });
+    function findPeriod(period){
+        if(period == "Auto" || period == 0 || period == "Autonomous"){return "Autonomous"}
+        if(period == "Transition Period" || period == 1 || period == "Transition"){return "Transition Period"}
+        if(period == "Period One" || period == 2){return "Period One";}
+        if(period == "Period Two" || period == 3){return "Period Two";}
+        if(period == "Endgame" || period == 4){return "Endgame";}
+    }
+    function findPeriodNumber(period){
+        if(period == "Auto" || period == 0 || period == "Autonomous"){return 0}
+        if(period == "Transition Period" || period == 1 || period == "Transition"){return 1}
+        if(period == "Period One" || period == 2){return 2;}
+        if(period == "Period Two" || period == 3){return 3;}
+        if(period == "Endgame" || period == 4){return 4;}
+    }
+    function periodChange(period){
+        if(isShooting){return;}
+        period = findPeriod(period);
+        document.getElementById("telePeriodText").textContent = period;
+        document.inputs.depotFuel.checked = findPickup(period)[0]; document.inputs.substionFuel.checked = findPickup(period)[1]; document.inputs.nuetralFuel.checked = findPickup(period)[2];
+        document.inputs.outpost.checked = outposts[findJ(period)];
+        document.inputs.shotsMiss.value = percents[findJ(period)];
+        if(period == "Autonomous"){
+            document.getElementById("activeTelePeriod").style.width = "50%";
+            document.getElementById("inactiveTelePeriod").style.display = "none";
+            document.getElementById("endgameTelePeriod").style.display = "block";
+            document.getElementById("grid-overlayA").style.display = "";
+            document.getElementById("grid-overlayT").style.display = "none";
+            document.getElementById("grid-overlay1").style.display = "none";
+            document.getElementById("grid-overlay2").style.display = "none";
+            document.getElementById("grid-overlayE").style.display = "none";
+            document.getElementById("periods").value = 0;
+            document.getElementById("periods").selectedIndex = 0;
+            document.getElementById(autoClimb).checked = true;
+            document.inputs.left.checked = findClimbPos(period)[0]; document.inputs.center.checked = findClimbPos(period)[1]; document.inputs.right.checked = findClimbPos(period)[2];
+        }
+        if(period == "Transition Period"){
+            document.getElementById("activeTelePeriod").style.width = "100%";
+            document.getElementById("inactiveTelePeriod").style.display = "none";
+            document.getElementById("endgameTelePeriod").style.display = "none";
+            document.getElementById("grid-overlayT").style.display = "";
+            document.getElementById("grid-overlayA").style.display = "none";
+            document.getElementById("grid-overlay1").style.display = "none";
+            document.getElementById("grid-overlay2").style.display = "none";
+            document.getElementById("grid-overlayE").style.display = "none";
+            document.getElementById("periods").value = 1;
+            document.getElementById("periods").selectedIndex = 1;
+        }
+        if(period == "Period One"){
+            document.getElementById("activeTelePeriod").style.width = "50%";
+            document.getElementById("inactiveTelePeriod").style.display = "block";
+            document.getElementById("endgameTelePeriod").style.display = "none";
+            document.getElementById("grid-overlay1").style.display = "";
+            document.getElementById("grid-overlayA").style.display = "none";
+            document.getElementById("grid-overlayT").style.display = "none";
+            document.getElementById("grid-overlay2").style.display = "none";
+            document.getElementById("grid-overlayE").style.display = "none";
+            document.getElementById("periods").value = 2;
+            document.getElementById("periods").selectedIndex = 2;
+            document.inputs.inctiveDefense.checked = findInactive(period)[0]; document.inputs.inctiveRelaoded.checked = findInactive(period)[1]; document.inputs.inctiveOutpost.checked = findInactive(period)[2];
+        }
+        if(period == "Period Two"){
+            document.getElementById("activeTelePeriod").style.width = "50%";
+            document.getElementById("inactiveTelePeriod").style.display = "block";
+            document.getElementById("endgameTelePeriod").style.display = "none";
+            document.getElementById("grid-overlay2").style.display = "";
+            document.getElementById("grid-overlayA").style.display = "none";
+            document.getElementById("grid-overlay1").style.display = "none";
+            document.getElementById("grid-overlayT").style.display = "none";
+            document.getElementById("grid-overlayE").style.display = "none";
+            document.getElementById("periods").value = 3;
+            document.getElementById("periods").selectedIndex = 3;
+            document.inputs.inctiveDefense.checked = findInactive(period)[0]; document.inputs.inctiveRelaoded.checked = findInactive(period)[1]; document.inputs.inctiveOutpost.checked = findInactive(period)[2];
+        }
+        if(period == "Endgame"){
+            document.getElementById("activeTelePeriod").style.width = "50%";
+            document.getElementById("inactiveTelePeriod").style.display = "none";
+            document.getElementById("endgameTelePeriod").style.display = "block";
+            document.getElementById("grid-overlayE").style.display = "";
+            document.getElementById("grid-overlayA").style.display = "none";
+            document.getElementById("grid-overlay1").style.display = "none";
+            document.getElementById("grid-overlay2").style.display = "none";
+            document.getElementById("grid-overlayT").style.display = "none";
+            document.getElementById("periods").value = 4;
+            document.getElementById("periods").selectedIndex = 4;
+            document.getElementById(endClimb).checked = true;
+            document.inputs.left.checked = findClimbPos(period)[0]; document.inputs.center.checked = findClimbPos(period)[1]; document.inputs.right.checked = findClimbPos(period)[2];
+        }
+    }
+    function incPeriod(){
+        if(findPeriodNumber(document.getElementById("telePeriodText").textContent)<4){
+            periodChange(findPeriodNumber(document.getElementById("telePeriodText").textContent)+1);
+        }
+    }
+    function decPeriod(){
+        if(findPeriodNumber(document.getElementById("telePeriodText").textContent)>0){
+            periodChange(findPeriodNumber(document.getElementById("telePeriodText").textContent)-1);
+        }
+    }
+    function climbChange(){
+        period = document.getElementById("telePeriodText").textContent;
+        if(findJ(period)==0){
+            autoClimb = document.inputs.endgame.value;
+        }
+        if(findJ(period)==4){
+            endClimb = document.inputs.endgame.value;
+        }
+    }
+    function pickUpChange(){
+        switch (findJ(document.getElementById("telePeriodText").textContent)){
+            case 0:
+                autoPickup = [document.inputs.depotFuel.checked, document.inputs.substionFuel.checked, document.inputs.nuetralFuel.checked];
+                return;
+            case 1:
+                transPickup = [document.inputs.depotFuel.checked, document.inputs.substionFuel.checked, document.inputs.nuetralFuel.checked];
+                return;
+            case 2:
+                p1Pickup = [document.inputs.depotFuel.checked, document.inputs.substionFuel.checked, document.inputs.nuetralFuel.checked];
+                return;
+            case 3:
+                p2Pickup = [document.inputs.depotFuel.checked, document.inputs.substionFuel.checked, document.inputs.nuetralFuel.checked];
+                return;
+            case 4:
+                endPickup = [document.inputs.depotFuel.checked, document.inputs.substionFuel.checked, document.inputs.nuetralFuel.checked];
+                return;
+        }
+    }
+    function inactiveChange(){
+        period = document.getElementById("telePeriodText").textContent;
+        if(findJ(period)==2){
+            inactive1 = [document.inputs.inctiveDefense.checked, document.inputs.inctiveRelaoded.checked, document.inputs.inctiveOutpost.checked];
+        }
+        if(findJ(period)==3){
+            inactive2 = [document.inputs.inctiveDefense.checked, document.inputs.inctiveRelaoded.checked, document.inputs.inctiveOutpost.checked];
+        }
+    }
+    function findPickup(period){
+        switch (findJ(period)){
+            case 0:
+                return autoPickup;
+            case 1:
+                return transPickup;
+            case 2:
+                return p1Pickup;
+            case 3:
+                return p2Pickup;
+            case 4:
+                return endPickup;
+        }
+    }
+    function findInactive(period){
+        switch (findJ(period)){
+            case 2:
+                return inactive1;
+            case 3:
+                return inactive2;
+        }
+    }
+    function pushedChange(){
+        period = document.getElementById("telePeriodText").textContent;
+        outposts[findJ(period)] = document.inputs.outpost.checked;
+    }
+    function percentChange(){
+        period = document.getElementById("telePeriodText").textContent;
+        percents[findJ(period)] = document.inputs.shotsMiss.value;
+    }
+    function climbPosChange(){
+        switch (findJ(document.getElementById("telePeriodText").textContent)){
+            case 0:
+                autoClimbPos = [document.inputs.left.checked, document.inputs.center.checked, document.inputs.right.checked];
+                return;
+            case 4:
+                endClimbPos = [document.inputs.left.checked, document.inputs.center.checked, document.inputs.right.checked];
+                return;
+        }
+    }
+    function findClimbPos(period){
+        switch (findJ(period)){
+            case 0:
+                return autoClimbPos;
+            case 4:
+                return endClimbPos;
+        }
+    }
+</script>
+</body>
+</html>
