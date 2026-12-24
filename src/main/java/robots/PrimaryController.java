@@ -113,6 +113,7 @@ public class PrimaryController {
             //Safe convert to int... could use (int)currParsedData[2]
             uniqueTeams.add(Math.toIntExact(currParsedData[2]));
         }
+        
         updateTeamsDropdown();
     }
 
