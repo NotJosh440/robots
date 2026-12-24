@@ -764,7 +764,7 @@ Amazon Fire HD 10 800x1280 1.6-->
             
 /*Endg*/    inputs_list.push(parseInt(((endPickup[0]+0)<<2) + ((endPickup[1]+0)<<1) + (endPickup[2]+0)));           //1
             inputs_list.push(Number(percents[4]).toString(36).padStart(2,0));                                                    //2
-            inputs_list.push(((parseInt(endClimb=="None"?0:(endClimb=="Level1"?1:(endClimb=="Level2"?2:endClimb=="Level3"?3:4))) << 3) + ((endClimbPos[0]+0)<<2) + ((endClimbPos[1]+0)<<1) + (endClimbPos[2]+0)).toString(36).padStart(1,0));           //2
+            inputs_list.push(((parseInt(endClimb=="None"?0:(endClimb=="Level1"?1:(endClimb=="Level2"?2:endClimb=="Level3"?3:4))) << 3) + ((endClimbPos[0]+0)<<2) + ((endClimbPos[1]+0)<<1) + (endClimbPos[2]+0)).toString(36).padStart(1,0));           //1
 
 /*Eval*/    inputs_list.push(Number(d.inputs.skill.value).toString(36).padStart(2, 0));                                                  //2
             inputs_list.push(Number(d.inputs.defense.value).toString(36).padStart(2, 0));                                                //2
@@ -1115,6 +1115,7 @@ input[type="text"].initials {
 <!--PRE MATCH-->
         <br><br>
         <h1 class="preMatch">Pre-match</h1>
+        <button id="randomize">Randomize</button>
 
         <p><label for="names">Scouter Name</label></p>
         <p style="width: 400px; margin: auto;"><select type="select" id="names" name="names1" class="required" value="">
@@ -1137,7 +1138,7 @@ input[type="text"].initials {
             <option value=15>Mila</option>
             <option value=16>Jennifer</option>
             <option value=17>Liz</option>
-            <option value=21>Other (Comments)</option>
+            <option value=18>Other (Comments)</option>
         </select></p>
         <p><label for="names">Partners</label></p>
         <p style="width: 400px; margin: auto;">
@@ -1161,7 +1162,7 @@ input[type="text"].initials {
                 <option value=15>Mila</option>
                 <option value=16>Jennifer</option>
                 <option value=17>Liz</option>
-                <option value=21>Other (Comments)</option>
+                <option value=18>Other (Comments)</option>
             </select>
             <!-- <select type="text" id="names" name="names3" class="required" value="">
                     <option value="">--Your name--</option>
@@ -1458,6 +1459,162 @@ input[type="text"].initials {
 
     let autoClimbPos = [false, false, false];
     let endClimbPos = [false, false, false];
+
+    let randomInps = ["Colum1"];
+    
+    
+    document.getElementById('randomize').addEventListener('click', (event)=>{
+        for (let index = 0; index < 200; index++) {
+            makeRandomData()
+        }
+    });
+    
+    function makeRandomData(){
+        console.clear();
+        document.inputs.names1.value = String(Math.round(Math.random()*18)).padStart(2, 0);
+        document.inputs.names2.value = String(Math.round(Math.random()*18)).padStart(2, 0);
+        console.log(document.inputs.names1.value);
+        console.log(document.inputs.names2.value);
+        
+        document.inputs.match.value = String(Math.round(Math.random()*84));
+        document.inputs.teamnumber.value = String(Math.round(Math.random()*6));
+        document.inputs.robot.value = String(Math.round(Math.random()));
+        document.inputs.location.value = String(Math.round(Math.random()*1295));
+        document.inputs.noshow.checked = Boolean(Math.round(Math.random()));
+        console.log(document.inputs.match.value)
+        console.log(document.inputs.teamnumber.value)
+        console.log(document.inputs.robot.value)
+        console.log(document.inputs.location.value)
+        console.log(document.inputs.noshow.checked)
+    
+        outposts[0] = Math.round(Math.random());
+        outposts[1] = Math.round(Math.random());
+        outposts[2] = Math.round(Math.random());
+        outposts[3] = Math.round(Math.random());
+        outposts[4] = Math.round(Math.random());
+        console.log(outposts);
+    
+        autoPickup[0] = Math.round(Math.random());
+        autoPickup[1] = Math.round(Math.random());
+        autoPickup[2] = Math.round(Math.random());
+        console.log(autoPickup);
+        transPickup[0] = Math.round(Math.random());
+        transPickup[1] = Math.round(Math.random());
+        transPickup[2] = Math.round(Math.random());
+        console.log(transPickup);
+        p1Pickup[0] = Math.round(Math.random());
+        p1Pickup[1] = Math.round(Math.random());
+        p1Pickup[2] = Math.round(Math.random());
+        console.log(p1Pickup);
+        p2Pickup[0] = Math.round(Math.random());
+        p2Pickup[1] = Math.round(Math.random());
+        p2Pickup[2] = Math.round(Math.random());
+        console.log(p2Pickup);
+        endPickup[0] = Math.round(Math.random());
+        endPickup[1] = Math.round(Math.random());
+        endPickup[2] = Math.round(Math.random());
+        console.log(endPickup);
+        
+        percents[0] = String(Math.round(Math.random()*1295));
+        percents[1] = String(Math.round(Math.random()*1295));
+        percents[2] = String(Math.round(Math.random()*1295));
+        percents[3] = String(Math.round(Math.random()*1295));
+        percents[4] = String(Math.round(Math.random()*1295));
+        console.log(percents);
+        
+        let climbList = ["None", "Level1", "Level2", "Level3"];
+        autoClimb = climbList[Math.round(Math.random()*3)];
+        console.log(autoClimb);
+        autoClimbPos[0] = Math.round(Math.random());
+        autoClimbPos[1] = Math.round(Math.random());
+        autoClimbPos[2] = Math.round(Math.random());
+        console.log(autoClimbPos);
+        endClimb = climbList[Math.round(Math.random()*3)];
+        console.log(endClimb);
+        endClimbPos[0] = Math.round(Math.random());
+        endClimbPos[1] = Math.round(Math.random());
+        endClimbPos[2] = Math.round(Math.random());
+        console.log(endClimbPos);
+        
+        inactive1[0] = Math.round(Math.random());
+        inactive1[1] = Math.round(Math.random());
+        inactive1[2] = Math.round(Math.random());
+        console.log(inactive1);
+        inactive2[0] = Math.round(Math.random());
+        inactive2[1] = Math.round(Math.random());
+        inactive2[2] = Math.round(Math.random());
+        console.log(inactive2);
+        
+        document.inputs.skill.value = Math.round(Math.random()*1295);
+        console.log(document.inputs.skill.value);
+        document.inputs.defense.value = Math.round(Math.random()*1295);
+        console.log(document.inputs.defense.value);
+        document.inputs.died.checked = Boolean(Math.round(Math.random()));
+        console.log(document.inputs.died.checked);
+    
+        shotPlacesA.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesA.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesA.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesA.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesA.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesA.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesA.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesA.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesA.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesA.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        
+        shotPlacesC.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesC.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesC.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesC.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesC.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesC.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesC.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesC.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesC.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesC.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        
+        shotPlaces1.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces1.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces1.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces1.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces1.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces1.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces1.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces1.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces1.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces1.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        
+        shotPlaces2.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces2.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces2.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces2.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces2.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces2.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces2.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces2.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces2.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlaces2.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        
+        shotPlacesE.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesE.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesE.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesE.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesE.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesE.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesE.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesE.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesE.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+        shotPlacesE.push([Math.round(Math.random()*144).toString(36).padStart(2, 0), (Date.now() % 1000000).toString(36).padStart(4, 0)].join(""));
+    
+        document.inputs.comments.value = Math.round(Math.random()*9999999999999999999).toString(36)
+    
+        doqr();
+        randomInps.push([input]);
+        console.log(randomInps);
+        document.getElementById('confirm-button').click();
+        
+    }
     
     document.getElementById('reset-button').addEventListener('click', (event) => {
         document.getElementById('clear').style.display = "block";

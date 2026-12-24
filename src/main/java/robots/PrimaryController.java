@@ -10,7 +10,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -77,7 +80,7 @@ public class PrimaryController {
         // //What spreadsheet is it
         // String spreadsheetId = "1xod7Wj9FFQRX0Z-f6jAxXQtuJ7f44_JvGyysJSCWokM";
         // //Where in the spreadsheet are we looking at
-        // List<String> ranges = List.of("TestSheet!A:A");
+        // List<String> columns = List.of("TestSheet!A:A");
 
         // System.out.println("Doing");
 
@@ -87,29 +90,38 @@ public class PrimaryController {
         // //Allows us to use Google Sheets
         // Sheets sheets = getSheets(credentials);
         // //Gets the cells in the range as a ValueRange
-        // List<ValueRange> response = getRanges(sheets, spreadsheetId, ranges);
-        // List<List<Object>> col0 = response.get(0).getValues();
+        // List<ValueRange> ranges = getRanges(sheets, spreadsheetId, columns);
+        // List<List<Object>> col0 = ranges.get(0).getValues();
         
         //For temp use
         ObjectMapper mapper = new ObjectMapper();
         List<List<Object>> col0 = mapper.readValue( new File("src\\main\\java\\robots\\file.txt"), new TypeReference<List<List<Object>>>(){});
         List<ValueRange> ranges = List.of(new ValueRange().setValues(col0));
+        //For temp use
 
-        String[] data = ranges.get(0).getValues().get(1).get(0).toString().split("\\|");
-        int[] parser = new int[] {0, 3,2,3,1,1,2,1,1,2,1,1,2,1,2,1,1,2,1,1,2,2,2,2,1,7};
-        Long[] parsedData = new Long[parser.length-1];
-        int j=0;
-        for(int i = 0; i<parser.length-1; i++){
-            parsedData[i] = Long.parseLong(data[0].substring(j, j+parser[i+1]),36);
-            j+=parser[i+1];
+        List<Long[]> parsedData = new ArrayList<Long[]>();
+        
+        for(int k=1; k<ranges.get(0).getValues().size(); k++){
+            String[] data = ranges.get(0).getValues().get(k).get(0).toString().split("\\|");
+            int[] parser = new int[] {0, 3,2,3,1,1,2,1,1,2,1,1,2,1,2,1,1,2,1,1,2,1,2,2,1,8};
+            Long[] currParsedData = new Long[parser.length-1];
+            int j=0;
+            for(int i = 0; i<parser.length-1; i++){
+                currParsedData[i] = Long.parseLong(data[0].substring(j, j+parser[i+1]),36);
+                j+=parser[i+1];
+            }
+            parsedData.add(currParsedData);
         }
 
-        System.out.println(data[0]);
-        System.out.println(Arrays.toString(parsedData));
+        //Get unique team numbers
+        Set<Integer> teamNumbers = new TreeSet<Integer>();
+        for (Long[] currParsedData : parsedData) {
+            //Safe convert to int... could use (int)currParsedData[2]
+            teamNumbers.add(Math.toIntExact(currParsedData[2]));
+        }
+        //add team numbers to teamSelect
 
 
-        // ValueRange body = new ValueRange().setValues(rows);
-        // sheets.spreadsheets().values().update(spreadsheetId, range, body).setValueInputOption("USER_ENTERED").execute();
     }
 
 
