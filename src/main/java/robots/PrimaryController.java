@@ -120,8 +120,7 @@ public class PrimaryController {
             teamNumbers.add(Math.toIntExact(currParsedData[2]));
         }
         //add team numbers to teamSelect
-
-
+        
     }
 
 
