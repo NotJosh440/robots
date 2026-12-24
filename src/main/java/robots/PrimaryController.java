@@ -202,8 +202,7 @@ public class PrimaryController {
             List<Integer> suggestedSearchTeams = searchedTeam.isEmpty()
                 ? allTeams
                 : allTeams.stream()
-                    .filter(team -> String.valueOf(team).contains(searchedTeam))
-                    .toList();
+                    .filter(team -> String.valueOf(team).contains(searchedTeam)).toList();
 
             filteringItems = true;
             try { teamSelect.getItems().setAll(suggestedSearchTeams); }
