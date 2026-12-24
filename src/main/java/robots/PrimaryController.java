@@ -121,7 +121,6 @@ public class PrimaryController {
         }
         //add team numbers to teamSelect
         
-        
     }
 
 
