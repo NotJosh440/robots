@@ -31,10 +31,10 @@ public class App extends Application {
     public void start(Stage stage) throws IOException {
         System.out.println("Starting Program\n\n\n\n");
         Scene scene = new Scene(loadFXML("primary"), 1600, 960);
-        // stage.setFullScreen(true);
+        stage.setTitle("3181 Scouting");
+        stage.setMaximized(true);
         stage.setScene(scene);
         stage.show();
-        stage.close();
     }
 
     static void setRoot(String fxml) throws IOException {

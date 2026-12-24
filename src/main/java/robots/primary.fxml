@@ -4,22 +4,40 @@
 <?import javafx.scene.chart.CategoryAxis?>
 <?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.control.ButtonBar?>
-<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
 
-<BorderPane prefHeight="979.0" prefWidth="1728.0" xmlns="http://javafx.com/I" xmlns:fx="http://javafx.com/fxml/1" fx:controller="robots.PrimaryController">
+<BorderPane prefHeight="979.0" prefWidth="1728.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="robots.PrimaryController">
    <top>
-      <ScrollPane fx:id="selectionPane" fitToWidth="false" prefHeight="60.0" BorderPane.alignment="CENTER">
+      <ScrollPane fx:id="selectionPane" fitToWidth="false" vbarPolicy="NEVER" BorderPane.alignment="CENTER">
          <content>
             <ButtonBar prefHeight="40.0" prefWidth="200.0">
                <buttons>
-                  <MenuButton fx:id="eventSelect" text="Event" />
-                  <MenuButton fx:id="teamSelect" text="Team" />
-                  <MenuButton fx:id="matchSelect" text="Match" />
+                  <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Event" textAlignment="RIGHT" wrappingWidth="55.0">
+                     <font>
+                        <Font name="Calibri" size="18.0" />
+                     </font>
+                  </Text>
+                  <ChoiceBox fx:id="eventSelect" prefWidth="150.0" />
+                  <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Team" textAlignment="RIGHT" wrappingWidth="55.0">
+                     <font>
+                        <Font name="Calibri" size="18.0" />
+                     </font>
+                  </Text>
+                  <ComboBox fx:id="teamSelect" editable="true" promptText="Team" />
+                  <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Match" textAlignment="RIGHT" wrappingWidth="65.0">
+                     <font>
+                        <Font name="Calibri" size="18.0" />
+                     </font>
+                  </Text>
+                  <ChoiceBox fx:id="matchSelect" prefHeight="25.0" prefWidth="150.0" />
                </buttons>
             </ButtonBar>
          </content></ScrollPane>
