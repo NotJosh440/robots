@@ -1,0 +1,16 @@
+.root,
+.scroll-pane,
+.combo-box,
+.choice-box,
+.text-field,
+.button {
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-background-insets: 0;
+}
+
+.combo-box,
+.combo-box .text-field,
+.combo-box:editable .text-field {
+    -fx-prompt-text-fill: #000000;
+}

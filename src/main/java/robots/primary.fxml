@@ -4,7 +4,6 @@
 <?import javafx.scene.chart.CategoryAxis?>
 <?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.control.ButtonBar?>
-<?import javafx.scene.control.ChoiceBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Tab?>
@@ -25,19 +24,19 @@
                         <Font name="Calibri" size="18.0" />
                      </font>
                   </Text>
-                  <ChoiceBox fx:id="eventSelect" prefWidth="150.0" />
+                  <ComboBox fx:id="eventSelect" editable="true" prefWidth="150.0" promptText="Event" />
                   <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Team" textAlignment="RIGHT" wrappingWidth="55.0">
                      <font>
                         <Font name="Calibri" size="18.0" />
                      </font>
                   </Text>
-                  <ComboBox fx:id="teamSelect" editable="true" promptText="Team" />
+                  <ComboBox fx:id="teamSelect" editable="true" prefHeight="25.0" prefWidth="689.0" promptText="Team" />
                   <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Match" textAlignment="RIGHT" wrappingWidth="65.0">
                      <font>
                         <Font name="Calibri" size="18.0" />
                      </font>
                   </Text>
-                  <ChoiceBox fx:id="matchSelect" prefHeight="25.0" prefWidth="150.0" />
+                  <ComboBox fx:id="matchSelect" editable="true" prefWidth="150.0" promptText="Match" />
                </buttons>
             </ButtonBar>
          </content></ScrollPane>

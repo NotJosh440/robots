@@ -12,6 +12,7 @@ module robots {
 
     requires com.fasterxml.jackson.core;
     requires com.fasterxml.jackson.databind;
+    requires javafx.base;
 
     opens robots to javafx.fxml;
     exports robots;
