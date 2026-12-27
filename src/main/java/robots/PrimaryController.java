@@ -1,33 +1,15 @@
 package robots;
 
-import java.io.File;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import com.google.api.client.http.javanet.NetHttpTransport;
-import com.google.api.client.json.gson.GsonFactory;
-import com.google.api.services.sheets.v4.Sheets;
-import com.google.api.services.sheets.v4.SheetsScopes;
-import com.google.api.services.sheets.v4.model.ValueRange;
-import com.google.auth.http.HttpCredentialsAdapter;
-import com.google.auth.oauth2.GoogleCredentials;
-
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
@@ -53,6 +35,7 @@ public class PrimaryController {
     
     private String currentEvent = null;
     private Integer currentScoutingTeam = null;
+    private Integer currentScoutingmatch = null;
 
     private String[] events = new String[] {"Fake data 1", "TVR", "Ruckus"};
     
@@ -82,13 +65,14 @@ public class PrimaryController {
             catch (Exception e) { e.printStackTrace(); }
             updateTeamsDropdown();
         });
-        teamDropdown = new SearchableDropdown<Integer>(teamSelect, this::parsePositiveInt, team -> {
+        teamDropdown = new SearchableDropdown<Integer>(teamSelect, this::parseInt, team -> {
             currentScoutingTeam = team;
             updateMatchesDropdown();
         });
-        matchDropdown = new SearchableDropdown<Integer>(matchSelect, this::parsePositiveInt, match -> {
+        matchDropdown = new SearchableDropdown<Integer>(matchSelect, this::parseInt, match -> {
             // render match data on mainPane
         });
+        
         eventDropdown.setItems(List.of(events), currentEvent);
         sheet = new SheetHandler(currentEvent);
         // updateTeamsDropdown();
@@ -99,7 +83,6 @@ public class PrimaryController {
     public void handleMouseMoved(MouseEvent event) {}
     public void handleKeyPressed(KeyEvent event) {}
 
-    
     public Text drawText(int x, int y, String text){return drawText(x,y,text,18,false,"Calibri");}
     public Text drawText(int x, int y, String text, double size){return drawText(x,y,text,size,false,"Calibri");}
     public Text drawText(int x, int y, String text, boolean isBold){return drawText(x,y,text,18,isBold,"Calibri");}
@@ -113,7 +96,8 @@ public class PrimaryController {
     }
 
     public void updateTeamsDropdown() {
-        teamDropdown.setItems(sheet.getUniqueTeams(), currentScoutingTeam);
+        teamDropdown.setItems(sheet.getUniqueTeams(), sheet.getUniqueTeams().stream().findFirst().orElse(null));
+        currentScoutingTeam = teamDropdown.getCurrentValue();
         updateMatchesDropdown();
     }
 
@@ -124,13 +108,19 @@ public class PrimaryController {
                 matchesForTeam.add(Math.toIntExact(row[1]));
             }
         }
+        Integer previousMatch = matchDropdown.getCurrentValue()==null?-1:matchDropdown.getCurrentValue();
+        matchDropdown.setItems(matchesForTeam, matchesForTeam.contains(previousMatch)?previousMatch:matchesForTeam.stream().findFirst().orElse(null));
+        currentScoutingmatch = matchDropdown.getCurrentValue();
 
-        Integer previousMatch = matchDropdown.getCurrentValue();
-        matchDropdown.setItems(matchesForTeam, previousMatch);
+        makeData();
     }
 
-    private Integer parsePositiveInt(String s) {
-        try { return Integer.valueOf(s); } 
+    private void makeData(){
+
+    }
+
+    private Integer parseInt(Object s) {
+        try { return Integer.valueOf((String)s); } 
         catch (NumberFormatException e) { return null; }
     }
 }
