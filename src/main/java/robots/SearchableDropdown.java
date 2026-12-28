@@ -70,34 +70,8 @@ public class SearchableDropdown<T> {
 
         TextField editor = comboBox.getEditor();
         editor.textProperty().addListener((obs, oldText, query) -> {
-            if (selectingValue || filteringItems) return;
-            String searched = query == null ? "" : query.trim();
-            int caret = editor.getCaretPosition();
-
-            List<T> validSearches = searched.isEmpty()
-                ? allItems
-                : allItems.stream()
-                    .filter(item -> String.valueOf(item).toLowerCase().contains(searched.toLowerCase()))
-                    .toList();
-
-            filteringItems = true;
-            try {
-                comboBox.getItems().setAll(validSearches);
-            } finally {
-                Platform.runLater(() -> {
-                    try {
-                        if (!searched.equals(editor.getText())) {
-                            editor.setText(searched);
-                            editor.positionCaret(Math.max(0, Math.min(caret + 1, searched.length())));
-                        }
-                        comboBox.hide();
-                        comboBox.setVisibleRowCount(Math.max(1, Math.min(validSearches.size(), 25)));
-                        comboBox.show();
-                    } finally {
-                        filteringItems = false;
-                    }
-                });
-            }
+             if (selectingValue || filteringItems) { return; }
+            Platform.runLater(this::filterItems);
         });
 
         comboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
@@ -126,6 +100,39 @@ public class SearchableDropdown<T> {
                 });
             }
         });
+    }
+
+    private void filterItems() {
+        if (selectingValue || filteringItems) return;
+        TextField editor = comboBox.getEditor();
+        String typed = editor.getText() == null ? "" : editor.getText();
+        String searched = typed.trim().toLowerCase();
+        int caret = editor.getCaretPosition();
+
+        List<T> validSearches = searched.isEmpty()
+            ? allItems
+            : allItems.stream()
+                .filter(item -> String.valueOf(item).toLowerCase().contains(searched.toLowerCase()))
+                .toList();
+
+        filteringItems = true;
+        try {
+            comboBox.getItems().setAll(validSearches);
+        } finally {
+            Platform.runLater(() -> {
+                try {
+                    if (!searched.equals(editor.getText())) {
+                        editor.setText(searched);
+                        editor.positionCaret(Math.max(0, Math.min(caret + 1, searched.length())));
+                    }
+                    comboBox.hide();
+                    comboBox.setVisibleRowCount(Math.max(1, Math.min(validSearches.size(), 25)));
+                    comboBox.show();
+                } finally {
+                    filteringItems = false;
+                }
+            });
+        }
     }
 
     private T resolveValue(Object raw) {
