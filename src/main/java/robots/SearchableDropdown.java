@@ -70,11 +70,11 @@ public class SearchableDropdown<T> {
 
         TextField editor = comboBox.getEditor();
         editor.textProperty().addListener((obs, oldText, query) -> {
-            if (selectingValue || filteringItems) { return; }
+            if (selectingValue || filteringItems) return;
             String searched = query == null ? "" : query.trim();
             int caret = editor.getCaretPosition();
 
-            List<T> matches = searched.isEmpty()
+            List<T> validSearches = searched.isEmpty()
                 ? allItems
                 : allItems.stream()
                     .filter(item -> String.valueOf(item).toLowerCase().contains(searched.toLowerCase()))
@@ -82,7 +82,7 @@ public class SearchableDropdown<T> {
 
             filteringItems = true;
             try {
-                comboBox.getItems().setAll(matches);
+                comboBox.getItems().setAll(validSearches);
             } finally {
                 Platform.runLater(() -> {
                     try {
@@ -90,9 +90,9 @@ public class SearchableDropdown<T> {
                             editor.setText(searched);
                             editor.positionCaret(Math.max(0, Math.min(caret + 1, searched.length())));
                         }
-                        if (!matches.isEmpty() && editor.isFocused() && !comboBox.isShowing()) {
-                            comboBox.show();
-                        }
+                        comboBox.hide();
+                        comboBox.setVisibleRowCount(Math.max(1, Math.min(validSearches.size(), 25)));
+                        comboBox.show();
                     } finally {
                         filteringItems = false;
                     }
@@ -102,8 +102,7 @@ public class SearchableDropdown<T> {
 
         comboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
             T resolved = resolveValue(newVal);
-            if (resolved == null || filteringItems || !allItems.contains(resolved)) return;
-
+            if (selectingValue || filteringItems || resolved == null || !allItems.contains(resolved)) return;
             selectingValue = true;
             try {
                 comboBox.hide();
@@ -113,6 +112,7 @@ public class SearchableDropdown<T> {
                 Platform.runLater(() -> {
                     try {
                         comboBox.getItems().setAll(allItems);
+                        comboBox.setVisibleRowCount(allItems.size());
                         comboBox.getSelectionModel().select(resolved);
                         editor.setText(textVal);
                         editor.deselect();

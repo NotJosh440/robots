@@ -133,6 +133,11 @@ public class PrimaryController {
                 teamScouts.add(scout);
             }
         }
+
+        Integer previousMatch = matchDropdown.getCurrentValue() == null ? -1 : matchDropdown.getCurrentValue();
+        matchDropdown.setItems(matchesForTeam, matchesForTeam.contains(previousMatch) ? previousMatch : matchesForTeam.stream().findFirst().orElse(null));
+        currentScoutingMatch = matchDropdown.getCurrentValue();
+
         makeData();
     }
 
