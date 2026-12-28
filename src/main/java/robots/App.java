@@ -1,7 +1,6 @@
 package robots;
 
 import javafx.application.Application;
-import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -14,9 +13,6 @@ import java.io.IOException;
  */
 public class App extends Application {
 
-    @FXML
-    private static Scene scene;
-
 
     @Override
     public void start(Stage stage) throws IOException {
@@ -27,10 +23,6 @@ public class App extends Application {
         stage.setMaximized(true);
         stage.setScene(scene);
         stage.show();
-    }
-
-    static void setRoot(String fxml) throws IOException {
-        scene.setRoot(loadFXML(fxml));
     }
 
     private static Parent loadFXML(String fxml) throws IOException {

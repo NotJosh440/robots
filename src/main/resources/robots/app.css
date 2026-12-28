@@ -14,3 +14,10 @@
 .combo-box:editable .text-field {
     -fx-prompt-text-fill: #000000;
 }
+
+.bubble-chart {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 50%, #e07a5f, #c85a3c);
+    /* Or for completely flat color/opacity with no center-fade illusion: */
+    -fx-background-color: #d66d4f;
+    -fx-opacity: 0.9;
+}

@@ -1,13 +1,20 @@
 package robots;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.chart.BubbleChart;
+import javafx.scene.chart.XYChart.Data;
+import javafx.scene.chart.XYChart.Series;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.input.KeyEvent;
@@ -25,6 +32,7 @@ public class PrimaryController {
     @FXML private ComboBox<String> eventSelect;
     @FXML private ComboBox<Integer> teamSelect;
     @FXML private ComboBox<Integer> matchSelect;
+    @FXML private BubbleChart<Integer, Integer> shotPlaces;
 
     private SearchableDropdown<String> eventDropdown;
     private SearchableDropdown<Integer> teamDropdown;
@@ -35,15 +43,16 @@ public class PrimaryController {
     
     private String currentEvent = null;
     private Integer currentScoutingTeam = null;
-    private Integer currentScoutingmatch = null;
+    private Integer currentScoutingMatch = null;
 
     private String[] events = new String[] {"Fake data 1", "TVR", "Ruckus"};
     
     private Set<Integer> matchesForTeam;
-
+    
+    private List<Scout> allScouts = List.of();
+    private List<Scout> teamScouts = new ArrayList<>();
+    
     private SheetHandler sheet;
-    private List<Long[]> parsedData;
-    private Set<Integer> uniqueTeams;
 
     @FXML
     public void initialize() throws Exception{
@@ -57,13 +66,28 @@ public class PrimaryController {
         //makes the event handlers for the Teams dropdown
         eventDropdown = new SearchableDropdown<String>(eventSelect, s -> s, event -> {
             currentEvent = event;
-            try {
-                sheet = new SheetHandler(event);
-                uniqueTeams = sheet.getUniqueTeams();
-                parsedData = sheet.getParsedData();
-            }
-            catch (Exception e) { e.printStackTrace(); }
-            updateTeamsDropdown();
+            // clear the old event's data while loading
+            allScouts = List.of();
+            teamDropdown.setItems(List.of(), null);
+            currentScoutingTeam = null;
+            updateMatchesDropdown();
+
+            Task<SheetHandler> task = new Task<>() {
+                @Override protected SheetHandler call() throws Exception {
+                    return new SheetHandler(event);
+                }
+            };
+            task.setOnSucceeded(e -> {
+                if (!event.equals(currentEvent)) return; // you've since picked another
+                sheet = task.getValue();
+                allScouts = sheet.getScouts();
+                updateTeamsDropdown();
+            });
+            task.setOnFailed(e -> task.getException().printStackTrace());
+
+            Thread thread = new Thread(task);
+            thread.setDaemon(true); // won't keep the app open after closing
+            thread.start();
         });
         teamDropdown = new SearchableDropdown<Integer>(teamSelect, this::parseInt, team -> {
             currentScoutingTeam = team;
@@ -74,7 +98,6 @@ public class PrimaryController {
         });
         
         eventDropdown.setItems(List.of(events), currentEvent);
-        sheet = new SheetHandler(currentEvent);
         // updateTeamsDropdown();
     }
 
@@ -103,24 +126,32 @@ public class PrimaryController {
 
     public void updateMatchesDropdown() {
         matchesForTeam = new TreeSet<>();
-        for (Long[] row : parsedData) {
-            if (currentScoutingTeam != null && Math.toIntExact(row[2]) == currentScoutingTeam) {
-                matchesForTeam.add(Math.toIntExact(row[1]));
+        teamScouts = new ArrayList<>();
+        for (Scout scout : allScouts) {
+            if (currentScoutingTeam != null && scout.getTeam() == currentScoutingTeam) {
+                matchesForTeam.add(scout.getMatch());
+                teamScouts.add(scout);
             }
         }
-        Integer previousMatch = matchDropdown.getCurrentValue()==null?-1:matchDropdown.getCurrentValue();
-        matchDropdown.setItems(matchesForTeam, matchesForTeam.contains(previousMatch)?previousMatch:matchesForTeam.stream().findFirst().orElse(null));
-        currentScoutingmatch = matchDropdown.getCurrentValue();
-
         makeData();
     }
 
-    private void makeData(){
-
+    public void makeData(){
+        shotPlaces.getData().clear();
+        Map<Integer, Integer> best = new HashMap<>();
+        for (Scout scout : teamScouts) {
+            var match = scout.auto();
+            Map<Integer, Integer> counts = new HashMap<>();
+            for (int i = 0; i < match.size(); i += 2) counts.merge(match.get(i)[0], 1, Integer::sum);
+            counts.forEach((place, num) -> best.merge(place, num, Math::max));
+        }
+        Series<Integer, Integer> series = new Series<>();
+        best.forEach((place, num) -> series.getData().add(new Data<>(place % 12, -(place / 12), num / 3.0)));
+        shotPlaces.getData().add(series);
     }
 
-    private Integer parseInt(Object s) {
-        try { return Integer.valueOf((String)s); } 
+    private Integer parseInt(String s) {
+        try { return Integer.valueOf(s.trim()); } 
         catch (NumberFormatException e) { return null; }
     }
 }

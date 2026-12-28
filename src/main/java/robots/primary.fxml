@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.chart.BarChart?>
-<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BubbleChart?>
 <?import javafx.scene.chart.NumberAxis?>
-<?import javafx.scene.control.ButtonBar?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
@@ -17,28 +17,38 @@
    <top>
       <ScrollPane fx:id="selectionPane" fitToWidth="false" vbarPolicy="NEVER" BorderPane.alignment="CENTER">
          <content>
-            <ButtonBar prefHeight="40.0" prefWidth="200.0">
-               <buttons>
+            <HBox alignment="CENTER" prefHeight="40.0">
                   <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Event" textAlignment="RIGHT" wrappingWidth="55.0">
                      <font>
                         <Font name="Calibri" size="18.0" />
                      </font>
+                  <HBox.margin>
+                     <Insets right="5.0" />
+                  </HBox.margin>
                   </Text>
-                  <ComboBox fx:id="eventSelect" editable="true" prefWidth="150.0" promptText="Event" />
+                  <ComboBox fx:id="eventSelect" editable="true" prefHeight="25.0" prefWidth="120.0" promptText="Event" />
                   <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Team" textAlignment="RIGHT" wrappingWidth="55.0">
                      <font>
                         <Font name="Calibri" size="18.0" />
                      </font>
+                  <HBox.margin>
+                     <Insets right="5.0" />
+                  </HBox.margin>
                   </Text>
-                  <ComboBox fx:id="teamSelect" editable="true" prefHeight="25.0" prefWidth="689.0" promptText="Team" />
+                  <ComboBox fx:id="teamSelect" editable="true" prefHeight="25.0" prefWidth="120.0" promptText="Team" />
                   <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Match" textAlignment="RIGHT" wrappingWidth="65.0">
                      <font>
                         <Font name="Calibri" size="18.0" />
                      </font>
+                  <HBox.margin>
+                     <Insets right="5.0" />
+                  </HBox.margin>
                   </Text>
-                  <ComboBox fx:id="matchSelect" editable="true" prefWidth="150.0" promptText="Match" />
-               </buttons>
-            </ButtonBar>
+                  <ComboBox fx:id="matchSelect" editable="true" prefHeight="25.0" prefWidth="120.0" promptText="Match" />
+               <opaqueInsets>
+                  <Insets />
+               </opaqueInsets>
+               </HBox>
          </content></ScrollPane>
    </top>
    <center>
@@ -52,22 +62,17 @@
                           <content>
                             <AnchorPane minHeight="800.0" minWidth="1500.0">
                                  <children>
-                                    <BarChart animated="false" AnchorPane.leftAnchor="0.0">
+                                    <BubbleChart fx:id="shotPlaces" alternativeRowFillVisible="false" animated="false" horizontalZeroLineVisible="false" prefHeight="450.0" prefWidth="450.0" verticalZeroLineVisible="false">
                                       <xAxis>
-                                        <CategoryAxis side="BOTTOM" />
+                                        <NumberAxis animated="false" autoRanging="false" lowerBound="-1.0" minorTickVisible="false" side="BOTTOM" tickLength="0.0" tickMarkVisible="false" upperBound="12.0" />
                                       </xAxis>
                                       <yAxis>
-                                        <NumberAxis side="LEFT" />
+                                        <NumberAxis animated="false" autoRanging="false" lowerBound="-12.0" minorTickVisible="false" side="LEFT" tickLabelsVisible="false" tickLength="0.0" tickMarkVisible="false" upperBound="1.0" />
                                       </yAxis>
-                                    </BarChart>
-                                    <BarChart animated="false" layoutX="1025.0" layoutY="24.0" AnchorPane.rightAnchor="171.0">
-                                       <xAxis>
-                                          <CategoryAxis side="BOTTOM" />
-                                       </xAxis>
-                                       <yAxis>
-                                          <NumberAxis side="LEFT" />
-                                       </yAxis>
-                                    </BarChart>
+                                       <padding>
+                                          <Insets bottom="-10.0" left="-10.0" right="-10.0" top="-10.0" />
+                                       </padding>
+                                    </BubbleChart>
                                  </children>
                               </AnchorPane>
                           </content>

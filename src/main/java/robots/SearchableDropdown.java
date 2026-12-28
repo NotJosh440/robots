@@ -70,9 +70,7 @@ public class SearchableDropdown<T> {
 
         TextField editor = comboBox.getEditor();
         editor.textProperty().addListener((obs, oldText, query) -> {
-            if (selectingValue || filteringItems) {
-                return;
-            }
+            if (selectingValue || filteringItems) { return; }
             String searched = query == null ? "" : query.trim();
             int caret = editor.getCaretPosition();
 
@@ -104,20 +102,18 @@ public class SearchableDropdown<T> {
 
         comboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
             T resolved = resolveValue(newVal);
-            if (resolved == null || filteringItems) {
-                return;
-            }
+            if (resolved == null || filteringItems || !allItems.contains(resolved)) return;
 
             selectingValue = true;
             try {
-                comboBox.getItems().setAll(allItems);
-                comboBox.getSelectionModel().select(resolved);
                 comboBox.hide();
                 onSelected.accept(resolved);
             } finally {
                 String textVal = String.valueOf(resolved);
                 Platform.runLater(() -> {
                     try {
+                        comboBox.getItems().setAll(allItems);
+                        comboBox.getSelectionModel().select(resolved);
                         editor.setText(textVal);
                         editor.deselect();
                         editor.positionCaret(textVal.length());
