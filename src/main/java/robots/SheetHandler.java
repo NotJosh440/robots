@@ -1,6 +1,8 @@
 package robots;
 
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -21,20 +23,20 @@ public class SheetHandler {
     private final List<Scout> scouts = new ArrayList<Scout>();
     private final Set<Integer> uniqueTeams = new TreeSet<Integer>();
 
-    public SheetHandler(String event) throws Exception{
+    public static final String[] EVENTS = new String[]{ "Fake data 1", "Fake data 2", "TVR", "Ruckus" }; // These should be the tab names of the Google Sheets getting collected.
+
+    public SheetHandler(String event) {
         readSheet(event);
     }
 
-    public void readSheet(String event) throws Exception {
+    public void readSheet(String event) {
         if(event==null){return;}
         //What spreadsheet is it
         String spreadsheetId = "1xod7Wj9FFQRX0Z-f6jAxXQtuJ7f44_JvGyysJSCWokM";
         //Where in the spreadsheet are we looking at
-        List<String> columns = List.of();
+        List<String> allRanges = List.of();
         boolean pass=false;
-        if(event.equals("Fake data 1")){ columns = List.of("Fake data 1!A:A"); pass=true; }
-        if(event.equals("TVR")){ columns = List.of("TVR Scouting!A:A"); pass=true; }
-        if(event.equals("Ruckus")){ columns = List.of("Ruckus Scouting!A:A"); pass=true; }
+        allRanges = List.of(event + "!A:A"); pass=true;
         if(!pass){return;}
 
         //SET-UP
@@ -43,7 +45,8 @@ public class SheetHandler {
         //Allows us to use Google Sheets
         Sheets sheets = getSheets(credentials);
         //Gets the cells in the range as a ValueRange
-        List<ValueRange> ranges = getRanges(sheets, spreadsheetId, columns);
+        List<ValueRange> ranges = getRanges(sheets, spreadsheetId, allRanges);
+        if(ranges == null){return;}
         List<List<Object>> rows = ranges.get(0).getValues();
         
         // //For temp use
@@ -55,16 +58,18 @@ public class SheetHandler {
         parseGeneralData(rows);
     }
 
-    public GoogleCredentials getPath(String path) throws Exception{
+    public GoogleCredentials getPath(String path) {
         Path credPath = Path.of(path);
         if (!Files.exists(credPath)) {
             throw new IllegalStateException("credentials.json not found at: " + credPath.toAbsolutePath());
         }
 
-        GoogleCredentials credentials;
+        GoogleCredentials credentials = null;
         try (InputStream in = Files.newInputStream(credPath)) {
             credentials = GoogleCredentials.fromStream(in)
-                    .createScoped(List.of(SheetsScopes.SPREADSHEETS));
+                .createScoped(List.of(SheetsScopes.SPREADSHEETS));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not find credential.json path: " + e.getMessage(), e);
         }
         return credentials;
     }
@@ -78,7 +83,7 @@ public class SheetHandler {
             .build();
     }
 
-    public void parseGeneralData(List<List<Object>> rows){
+    public void parseGeneralData(List<List<Object>> rows) {
         int[] widths = {3,2,3,1,1,2,1,1,2,1,1,2,1,2,1,1,2,1,1,2,1,2,2,1,8};
         int expectedLength = Arrays.stream(widths).sum();
 
@@ -118,8 +123,20 @@ public class SheetHandler {
         return finalData;
     }
 
-    public ValueRange getRange(Sheets sheets, String spreadsheetId, String range) throws Exception{ return sheets.spreadsheets().values().get(spreadsheetId, range).execute(); }
-    public List<ValueRange> getRanges(Sheets sheets, String spreadsheetId, List<String> range) throws Exception{ return sheets.spreadsheets().values().batchGet(spreadsheetId).setRanges(range).execute().getValueRanges(); }
+    //public ValueRange getRange(Sheets sheets, String spreadsheetId, String range) throws Exception{ return sheets.spreadsheets().values().get(spreadsheetId, range).execute(); }
+    public List<ValueRange> getRanges(Sheets sheets, String spreadsheetId, List<String> range) { 
+        try {
+            return sheets.spreadsheets()
+            .values()
+            .batchGet(spreadsheetId)
+            .setRanges(range)
+            .execute()
+            .getValueRanges(); 
+        } catch (IOException e) {
+            System.out.println("\nCould not find spreadsheet ID. Check Internet Connection or Authorization Key: " + e.getMessage());
+        }
+        return null;
+    }
     
     public List<Scout> getScouts() { return scouts; }
     public Set<Integer> getUniqueTeams() { return uniqueTeams; }

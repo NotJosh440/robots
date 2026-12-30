@@ -45,7 +45,9 @@ public class PrimaryController {
     private Integer currentScoutingTeam = null;
     private Integer currentScoutingMatch = null;
 
-    private String[] events = new String[] {"Fake data 1", "TVR", "Ruckus"};
+    private String[] events = SheetHandler.EVENTS;
+    private static final String[] SHOT_PERIOD_NAMES = {"Auto", "Tele", "Period 1", "Period 2", "Endgame"};
+
     
     private Set<Integer> matchesForTeam;
     
@@ -55,7 +57,7 @@ public class PrimaryController {
     private SheetHandler sheet;
 
     @FXML
-    public void initialize() throws Exception{
+    public void initialize() {
         mainPane.setOnMousePressed(this::handleMouseClicked);
         mainPane.setOnMouseMoved(this::handleMouseMoved);
         mainPane.setOnKeyPressed(this::handleKeyPressed);
@@ -73,20 +75,20 @@ public class PrimaryController {
             updateMatchesDropdown();
 
             Task<SheetHandler> task = new Task<>() {
-                @Override protected SheetHandler call() throws Exception {
+                @Override protected SheetHandler call() {
                     return new SheetHandler(event);
                 }
             };
             task.setOnSucceeded(e -> {
-                if (!event.equals(currentEvent)) return; // you've since picked another
+                if (!event.equals(currentEvent)) return;
                 sheet = task.getValue();
                 allScouts = sheet.getScouts();
                 updateTeamsDropdown();
             });
-            task.setOnFailed(e -> task.getException().printStackTrace());
+            task.setOnFailed(e -> System.out.println("Could not load event " + event + ": " + e));
 
             Thread thread = new Thread(task);
-            thread.setDaemon(true); // won't keep the app open after closing
+            thread.setDaemon(true);
             thread.start();
         });
         teamDropdown = new SearchableDropdown<Integer>(teamSelect, this::parseInt, team -> {
@@ -143,20 +145,35 @@ public class PrimaryController {
 
     public void makeData(){
         shotPlaces.getData().clear();
-        Map<Integer, Integer> best = new HashMap<>();
-        for (Scout scout : teamScouts) {
-            var match = scout.auto();
-            Map<Integer, Integer> counts = new HashMap<>();
-            for (int i = 0; i < match.size(); i += 2) counts.merge(match.get(i)[0], 1, Integer::sum);
-            counts.forEach((place, num) -> best.merge(place, num, Math::max));
+        makeMatchOverView();
+    }
+
+    public void makeMatchOverView(){
+        for (int period = 0; period < SHOT_PERIOD_NAMES.length; period++) {
+            List<List<Integer[]>> matches = new ArrayList<>();
+            for (Scout scout : teamScouts) {
+                matches.add(scout.getPeriod(period));
+            }
+            Series<Integer, Integer> series = makeSeries(matches);
+            series.setName(SHOT_PERIOD_NAMES[period]);
+            shotPlaces.getData().add(series);
+        }
+    }
+
+    public Series<Integer, Integer> makeSeries(List<List<Integer[]>> data) { // Needs to have shot start and end
+        Map<Integer, Integer> toSeries = new HashMap<>();
+        for (List<Integer[]> shots : data) {
+            Map<Integer, Integer> shotCounts = new HashMap<>();
+            for (int i = 0; i < shots.size(); i += 2) shotCounts.merge(shots.get(i)[0], 1, Integer::sum);
+            shotCounts.forEach((place, num) -> toSeries.merge(place, num, Math::max));
         }
         Series<Integer, Integer> series = new Series<>();
-        best.forEach((place, num) -> series.getData().add(new Data<>(place % 12, -(place / 12), num / 3.0)));
-        shotPlaces.getData().add(series);
+        toSeries.forEach((place, num) -> series.getData().add(new Data<>(place % 12, -(place / 12), num / 3.0)));
+        return series;
     }
 
     private Integer parseInt(String s) {
         try { return Integer.valueOf(s.trim()); } 
-        catch (NumberFormatException e) { return null; }
+        catch (NumberFormatException e) { System.out.println("Could not parse " + s + " to an Integer."); e.printStackTrace(); return null; }
     }
 }
